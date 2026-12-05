@@ -24,7 +24,9 @@ defineProps<{
   border: 1px solid var(--color-border);
   border-radius: var(--radius-tile);
   padding: var(--tile-padding);
-  overflow: hidden;
   min-width: 0;
+  /* Column layout: content flows top-down, a TileCta sticks to the bottom */
+  display: flex;
+  flex-direction: column;
 }
 </style>

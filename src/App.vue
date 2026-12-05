@@ -6,6 +6,7 @@
  */
 import ExperienceTile from './components/experience/ExperienceTile.vue'
 import PlaceholderTile from './components/PlaceholderTile.vue'
+import StackTile from './components/tiles/StackTile.vue'
 </script>
 
 <template>
@@ -20,7 +21,7 @@ import PlaceholderTile from './components/PlaceholderTile.vue'
       <PlaceholderTile area="sync" title="Design System Sync" />
       <PlaceholderTile area="settings" title="Settings" />
       <PlaceholderTile area="repo" title="Interactive Repo" />
-      <PlaceholderTile area="stack" title="Tech Stack" />
+      <StackTile />
       <ExperienceTile />
     </main>
 
