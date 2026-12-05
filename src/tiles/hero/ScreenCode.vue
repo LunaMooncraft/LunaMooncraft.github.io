@@ -24,7 +24,7 @@ const nodes = [
 </template>
 
 <style scoped>
-.tree line { stroke: var(--zinc-600); }
-text { font: 10px var(--font-mono); fill: var(--zinc-400); }
-text.active { fill: var(--purple-400); }
+.tree line { stroke: var(--color-decor); }
+text { font: 10px var(--font-mono); fill: var(--color-text-muted); }
+text.active { fill: var(--color-code-text); }
 </style>
