@@ -11,19 +11,15 @@
  *   – click / drag anywhere on the timeline (snaps to the nearest station)
  *   – ← / → / Home / End when the timeline has focus (it's an ARIA slider)
  *   – ▶ plays through all stations once (3 s each), then stops
- *
- * The legend buttons filter by lane: other lanes dim to 15 % and the
- * arrow keys skip stations that are filtered out.
  */
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { line, curveBumpX } from 'd3-shape'
 import BaseTile from '../BaseTile.vue'
-import { stations, lanes, type Lane } from '../../data/experience'
+import { stations, lanes } from '../../data/experience'
 import { geo, x, toDate } from './useTimelineScale'
 
 // ── State ────────────────────────────────────────────────────────────
 const activeIndex = ref(stations.length - 1) // default = latest station
-const filter = ref<Lane | null>(null)
 const playing = ref(false)
 
 const active = computed(() => stations[activeIndex.value])
@@ -73,16 +69,8 @@ const axisTicks = [
   { label: 'now', x: geo.xEnd },
 ]
 
-// ── Filtering ────────────────────────────────────────────────────────
-const isVisible = (lane: Lane | 'all') => !filter.value || lane === 'all' || lane === filter.value
-const laneOpacity = (lane: Lane) => (isVisible(lane) ? 1 : 0.15)
-
-function toggleFilter(lane: Lane) {
-  filter.value = filter.value === lane ? null : lane
-}
-
 // ── Selecting ────────────────────────────────────────────────────────
-const selectable = computed(() => points.map((p, i) => ({ p, i })).filter(({ p }) => isVisible(p.lane)))
+const selectable = computed(() => points.map((p, i) => ({ p, i })))
 
 function nearestIndex(px: number) {
   let best = selectable.value[0]
@@ -155,32 +143,11 @@ function stop() {
 }
 onBeforeUnmount(stop)
 
-const laneLabels: { lane: Lane; label: string }[] = [
-  { lane: 'geo', label: 'Geo' },
-  { lane: 'design', label: 'Design' },
-  { lane: 'code', label: 'Code' },
-]
 </script>
 
 <template>
   <BaseTile area="experience" title="Experience">
-    <header class="head">
-      <h2 class="title">Experience</h2>
-
-      <div class="legend" role="group" aria-label="Filter by focus area">
-        <button
-          v-for="l in laneLabels"
-          :key="l.lane"
-          type="button"
-          class="chip"
-          :class="`chip--${l.lane}`"
-          :aria-pressed="filter === l.lane"
-          @click="toggleFilter(l.lane)"
-        >
-          <span class="chip__dot" aria-hidden="true" />{{ l.label }}
-        </button>
-      </div>
-    </header>
+    <h2 class="title">Experience</h2>
 
     <!-- Station text. aria-live so screen readers hear the change. -->
     <Transition name="fade" mode="out-in">
@@ -226,21 +193,21 @@ const laneLabels: { lane: Lane; label: string }[] = [
 
       <!-- Lanes -->
       <g fill="none" stroke-width="2" stroke-linecap="round">
-        <path :d="lanePaths.geo" class="lane" stroke="var(--color-geo)" :opacity="laneOpacity('geo')" />
+        <path :d="lanePaths.geo" stroke="var(--color-geo)" />
         <path
           :d="lanePaths.designDashed"
-          class="lane"
+         
           stroke="var(--color-design)"
           stroke-width="1"
           stroke-dasharray="3 3"
-          :opacity="laneOpacity('design')"
+         
         />
-        <path :d="lanePaths.design" class="lane" stroke="var(--color-design)" :opacity="laneOpacity('design')" />
-        <path :d="lanePaths.code" class="lane" stroke="var(--color-code)" :opacity="laneOpacity('code')" />
+        <path :d="lanePaths.design" stroke="var(--color-design)" />
+        <path :d="lanePaths.code" stroke="var(--color-code)" />
       </g>
 
       <!-- Stations -->
-      <g v-for="(p, i) in points" :key="p.id" :opacity="isVisible(p.lane) ? 1 : 0.15" class="lane">
+      <g v-for="(p, i) in points" :key="p.id">
         <template v-if="p.lane === 'all'">
           <rect :x="p.cx - 5" :y="p.cy - 10" width="10" height="20" rx="5" class="capsule" />
           <rect
@@ -283,52 +250,12 @@ const laneLabels: { lane: Lane; label: string }[] = [
 </template>
 
 <style scoped>
-.head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.title {
   position: relative;
   z-index: 1;
-}
-.title {
   margin: 0;
   font-size: 16px;
   font-weight: 600;
-}
-
-/* ── Legend / filter buttons ── */
-.legend {
-  display: flex;
-  gap: 6px;
-}
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 24px; /* WCAG 2.5.8 min. target size */
-  padding: 0 8px;
-  border: 1px solid var(--color-border);
-  border-radius: 6px;
-  background: transparent;
-  font-size: 12px;
-  color: var(--color-text);
-  cursor: pointer;
-  --lane: var(--color-geo);
-}
-.chip--design { --lane: var(--color-design); }
-.chip--code { --lane: var(--color-code); }
-.chip__dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--lane);
-}
-.chip:hover {
-  background: var(--zinc-800);
-}
-.chip[aria-pressed='true'] {
-  border-color: var(--lane);
-  background: color-mix(in srgb, var(--lane) 15%, transparent);
 }
 
 /* ── Station text ── */
@@ -391,9 +318,6 @@ const laneLabels: { lane: Lane; label: string }[] = [
 .timeline:focus-visible {
   outline-offset: -4px;
   border-radius: var(--radius-tile);
-}
-.lane {
-  transition: opacity 200ms ease;
 }
 .dot {
   fill: var(--color-surface);
