@@ -23,7 +23,6 @@ import { geo, x, toDate } from './useTimelineScale'
 
 // ── State ────────────────────────────────────────────────────────────
 const activeIndex = ref(stations.length - 1) // default = latest station
-const hoverIndex = ref<number | null>(null)
 const filter = ref<Lane | null>(null)
 const playing = ref(false)
 
@@ -131,9 +130,7 @@ function onPointerDown(e: PointerEvent) {
   activeIndex.value = nearestIndex(svgX(e))
 }
 function onPointerMove(e: PointerEvent) {
-  const i = nearestIndex(svgX(e))
-  if (dragging.value) activeIndex.value = i
-  else hoverIndex.value = i
+  if (dragging.value) activeIndex.value = nearestIndex(svgX(e))
 }
 function onPointerUp() {
   dragging.value = false
@@ -223,7 +220,6 @@ const laneLabels: { lane: Lane; label: string }[] = [
       @pointerdown="onPointerDown"
       @pointermove="onPointerMove"
       @pointerup="onPointerUp"
-      @pointerleave="hoverIndex = null"
     >
       <!-- Invisible hit area: only the timeline band reacts to the pointer -->
       <rect class="hit" x="48" y="140" width="608" height="96" />
@@ -277,15 +273,6 @@ const laneLabels: { lane: Lane; label: string }[] = [
         <circle cx="0" :cy="geo.playheadTop" r="6" />
       </g>
 
-      <!-- Hover tooltip -->
-      <g
-        v-if="hoverIndex !== null && hoverIndex !== activeIndex && !dragging"
-        class="tooltip"
-        :transform="`translate(${points[hoverIndex].cx}, ${geo.playheadTop - 22})`"
-        aria-hidden="true"
-      >
-        <text text-anchor="middle">{{ stations[hoverIndex].start.slice(0, 4) }} · {{ stations[hoverIndex].role }}</text>
-      </g>
 
       <!-- Axis -->
       <g class="axis" aria-hidden="true">
@@ -441,13 +428,6 @@ const laneLabels: { lane: Lane; label: string }[] = [
   font-family: var(--font-mono);
   font-size: 11px;
   fill: var(--color-text-muted);
-}
-.tooltip text {
-  font-size: 11px;
-  fill: var(--color-text);
-  paint-order: stroke;
-  stroke: var(--color-surface);
-  stroke-width: 4px;
 }
 
 /* ── Play button (above the SVG so it stays clickable) ── */

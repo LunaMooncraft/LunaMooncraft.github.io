@@ -25,7 +25,7 @@ import PlaceholderTile from './components/PlaceholderTile.vue'
     </main>
 
     <footer class="footer">
-      <a href="https://www.linkedin.com/" class="mono" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a href="https://www.linkedin.com/in/alicia-schramek-842ab41b0/" class="mono" target="_blank" rel="noopener">LinkedIn ↗</a>
     </footer>
   </div>
 </template>
