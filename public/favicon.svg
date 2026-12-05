@@ -1,9 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- Three lanes (geo / design / code) merging into one, like the Experience timeline -->
+  <!-- Crescent moon: a circle with a second, offset circle cut out (mask) -->
+  <defs>
+    <mask id="cut">
+      <rect width="32" height="32" fill="#fff"/>
+      <circle cx="21" cy="12" r="9" fill="#000"/>
+    </mask>
+  </defs>
   <rect width="32" height="32" rx="8" fill="#18181b"/>
-  <g fill="none" stroke-width="3" stroke-linecap="round">
-    <path d="M6 9 C14 9 14 14 22 14 H26" stroke="#00d3f2"/>
-    <path d="M6 16 H26" stroke="#7c86ff"/>
-    <path d="M6 23 C14 23 14 18 22 18 H26" stroke="#c27aff"/>
-  </g>
+  <circle cx="15" cy="16" r="10" fill="#7c86ff" mask="url(#cut)"/>
 </svg>
