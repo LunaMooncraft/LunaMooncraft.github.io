@@ -1,0 +1,313 @@
+<script setup lang="ts">
+/**
+ * Hero tile: four states (Design → Code → Visualize → Create).
+ *
+ * Behaviour (Handoff v2.2):
+ *  – Autoplay: 6 s per state, ONE pass only, then it rests on "Create".
+ *    (A carousel that loops forever fails WCAG 2.2.2 Pause/Stop/Hide.)
+ *  – Hover or keyboard focus inside the tile pauses the autoplay.
+ *  – Clicking a dot jumps there and stops the autoplay for good.
+ *  – prefers-reduced-motion: no autoplay, show "Create" straight away.
+ */
+import { computed, onBeforeUnmount, onMounted, ref, type Component } from 'vue'
+import BaseTile from '../BaseTile.vue'
+import TileCta from '../TileCta.vue'
+import ScreenDesign from './ScreenDesign.vue'
+import ScreenCode from './ScreenCode.vue'
+import ScreenVisualize from './ScreenVisualize.vue'
+import ScreenCreate from './ScreenCreate.vue'
+
+interface HeroState {
+  id: string
+  verb: string
+  sub: string
+  /** CSS colour for verb, screen border and active dot */
+  color: string
+  screen: Component
+}
+
+const states: HeroState[] = [
+  { id: 'design', verb: 'Design', sub: 'Making complex spatial data feel simple.', color: 'var(--color-design)', screen: ScreenDesign },
+  { id: 'code', verb: 'Code', sub: 'Building what I design, made to scale.', color: 'var(--color-code)', screen: ScreenCode },
+  { id: 'visualize', verb: 'Visualize', sub: 'Showing what the data means, not just where it is.', color: 'var(--color-geo)', screen: ScreenVisualize },
+  { id: 'create', verb: 'Create', sub: 'Where design, code and geodata meet.', color: 'var(--color-text)', screen: ScreenCreate },
+]
+
+const LAST = states.length - 1
+const STEP_MS = 6000
+
+const index = ref(0)
+const current = computed(() => states[index.value])
+
+// ── Autoplay ─────────────────────────────────────────────────────────
+let timer: number | undefined
+const stopped = ref(false) // true after a dot click or at the end
+const paused = ref(false) // true while hovered / focused
+
+function schedule() {
+  window.clearTimeout(timer)
+  if (stopped.value || paused.value || index.value === LAST) return
+  timer = window.setTimeout(() => {
+    index.value++
+    if (index.value === LAST) stopped.value = true
+    schedule()
+  }, STEP_MS)
+}
+
+function pause() {
+  paused.value = true
+  window.clearTimeout(timer)
+}
+function resume() {
+  paused.value = false
+  schedule()
+}
+
+function goTo(i: number) {
+  stopped.value = true
+  window.clearTimeout(timer)
+  index.value = i
+}
+
+onMounted(() => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    index.value = LAST
+    stopped.value = true
+  } else {
+    schedule()
+  }
+})
+onBeforeUnmount(() => window.clearTimeout(timer))
+
+// focusout fires when focus moves between children too; only resume when
+// focus really left the tile.
+function onFocusOut(e: FocusEvent) {
+  const tile = e.currentTarget as HTMLElement
+  if (!tile.contains(e.relatedTarget as Node)) resume()
+}
+</script>
+
+<template>
+  <BaseTile area="hero" title="Intro">
+    <div class="hero" @mouseenter="pause" @mouseleave="resume" @focusin="pause" @focusout="onFocusOut">
+      <p class="label mono">M.Sc. UXD student</p>
+
+      <!--
+        Real crossfade: old and new state are on screen at the same time,
+        stacked in one grid cell (see .stack), so nothing ever "blinks" empty.
+        Only the changing parts animate; "digital geospatial experiences." stays put.
+      -->
+      <h1 class="headline">
+        <span class="stack verb-stack">
+          <Transition name="roll">
+            <span :key="current.id" class="verb" :style="{ '--state': current.color }">{{ current.verb }}</span>
+          </Transition>
+        </span>
+        <span class="what">digital geospatial experiences.</span>
+      </h1>
+
+      <div class="stack">
+        <Transition name="sub">
+          <p :key="current.id" class="sub">{{ current.sub }}</p>
+        </Transition>
+      </div>
+
+      <Transition name="fade">
+        <div
+          :key="current.id"
+          class="screen"
+          :class="{ 'screen--create': current.id === 'create' }"
+          :style="{ '--state': current.color }"
+        >
+          <component :is="current.screen" />
+        </div>
+      </Transition>
+
+      <div class="footer">
+        <TileCta href="#/about" label="More about me" />
+
+        <div class="dots" role="group" aria-label="Intro slides">
+          <button
+            v-for="(s, i) in states"
+            :key="s.id"
+            type="button"
+            class="dot"
+            :class="{ 'dot--active': i === index }"
+            :style="{ '--state': s.color }"
+            :aria-label="`Show ${s.id}`"
+            :aria-current="i === index ? 'true' : undefined"
+            @click="goTo(i)"
+          />
+        </div>
+      </div>
+    </div>
+  </BaseTile>
+</template>
+
+<style scoped>
+.hero {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.label {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.headline {
+  margin: 62px 0 0;
+  font-weight: 400;
+}
+/* Stack children in one grid cell so leaving + entering overlap */
+.stack {
+  display: grid;
+}
+.stack > * {
+  grid-area: 1 / 1;
+}
+.verb {
+  display: block;
+  font-size: 40px;
+  line-height: 52px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--state);
+}
+.what {
+  display: block;
+  margin-top: 2px;
+  font-size: 18px;
+  line-height: 21px;
+}
+.sub {
+  margin: 11px 0 0;
+  font-size: 12px;
+  line-height: 21px;
+  color: var(--color-text-muted);
+}
+
+/* The little product screen, 276×140, border in the state colour.
+   Absolutely placed (like in Figma) so it never jumps when a sub-header wraps. */
+.screen {
+  position: absolute;
+  top: 262px;
+  left: var(--tile-padding);
+  width: 276px;
+  height: 140px;
+  border: 1px solid var(--state);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: color-mix(in srgb, var(--state) 4%, transparent);
+}
+.screen svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* Create: gradient border (design → code → geo) */
+.screen--create {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
+    linear-gradient(90deg, var(--indigo-400), var(--purple-400), var(--cyan-400)) border-box;
+}
+
+/*
+ * Transitions, tuned to feel smooth:
+ *  – Verb "rolls": old word slides up out of a clipped line, new word slides
+ *    in from below. The line clips (overflow: hidden), so two different words
+ *    never sit on top of each other.
+ *  – Sub-header: old one fades out quickly, new one fades in a bit later,
+ *    so the text barely overlaps.
+ *  – Screen: plain crossfade (images overlap nicely).
+ * Only opacity + transform are animated: both run on the GPU, no layout work.
+ */
+.verb-stack {
+  overflow: hidden;
+}
+.verb,
+.sub,
+.screen {
+  will-change: opacity, transform;
+}
+.roll-enter-active,
+.roll-leave-active {
+  transition:
+    transform 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.roll-enter-from {
+  transform: translateY(100%);
+  opacity: 0;
+}
+.roll-leave-to {
+  transform: translateY(-100%);
+  opacity: 0;
+}
+
+.sub-leave-active {
+  transition: opacity 150ms ease-out;
+}
+.sub-enter-active {
+  transition:
+    opacity 350ms ease-out 150ms,
+    transform 350ms cubic-bezier(0.22, 1, 0.36, 1) 150ms;
+}
+.sub-enter-from {
+  opacity: 0;
+  transform: translateY(4px);
+}
+.sub-leave-to {
+  opacity: 0;
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 400ms ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+.footer {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+/* TileCta uses margin-top: auto for the column layout; not needed in this row */
+.footer :deep(.cta) {
+  margin-top: 0;
+}
+
+.dots {
+  display: flex;
+  margin-right: -3px; /* the active pill (18px) sits centred in a 24px button */
+}
+/* 24×24 hit area, the visible dot is drawn by ::before */
+.dot {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.dot::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--zinc-500);
+  transition: width 200ms ease, background 200ms ease;
+}
+.dot--active::before {
+  width: 18px;
+  background: var(--state);
+}
+</style>

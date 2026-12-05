@@ -7,6 +7,7 @@
 import ExperienceTile from './components/experience/ExperienceTile.vue'
 import PlaceholderTile from './components/PlaceholderTile.vue'
 import StackTile from './components/tiles/StackTile.vue'
+import HeroTile from './components/hero/HeroTile.vue'
 </script>
 
 <template>
@@ -16,7 +17,7 @@ import StackTile from './components/tiles/StackTile.vue'
     </nav>
 
     <main class="bento">
-      <PlaceholderTile area="hero" title="Hero" />
+      <HeroTile />
       <PlaceholderTile area="webgis" title="WebGIS Lab" />
       <PlaceholderTile area="sync" title="Design System Sync" />
       <PlaceholderTile area="settings" title="Settings" />
