@@ -20,10 +20,10 @@ import { points, query, isInside } from './points'
 
 <style scoped>
 .query {
-  fill: color-mix(in srgb, var(--cyan-400) 10%, transparent);
-  stroke: var(--cyan-400);
+  fill: color-mix(in srgb, var(--color-geo) 10%, transparent);
+  stroke: var(--color-geo);
 }
-.pt { fill: var(--zinc-600); }
-.hit { fill: var(--cyan-400); }
-text { font: 8px var(--font-mono); fill: var(--cyan-400); }
+.pt { fill: var(--color-decor); }
+.hit { fill: var(--color-geo); }
+text { font: 8px var(--font-mono); fill: var(--color-geo-text); }
 </style>

@@ -4,10 +4,11 @@
  * Grid: 4 columns à 324 px, gap 16, page padding 48.
  * Each tile places itself via `grid-area` (see the template areas below).
  */
-import ExperienceTile from './components/experience/ExperienceTile.vue'
 import PlaceholderTile from './components/PlaceholderTile.vue'
-import StackTile from './components/tiles/StackTile.vue'
-import HeroTile from './components/hero/HeroTile.vue'
+import HeroTile from './tiles/Hero.vue'
+import StackTile from './tiles/Stack.vue'
+import SettingsTile from './tiles/Settings.vue'
+import ExperienceTile from './tiles/Experience.vue'
 </script>
 
 <template>
@@ -20,14 +21,16 @@ import HeroTile from './components/hero/HeroTile.vue'
       <HeroTile />
       <PlaceholderTile area="webgis" title="WebGIS Lab" />
       <PlaceholderTile area="sync" title="Design System Sync" />
-      <PlaceholderTile area="settings" title="Settings" />
-      <PlaceholderTile area="repo" title="Interactive Repo" />
+      <PlaceholderTile area="free" title="free" class="free" />
+      <SettingsTile />
       <StackTile />
       <ExperienceTile />
     </main>
 
     <footer class="footer">
       <a href="https://www.linkedin.com/in/alicia-schramek-842ab41b0/" class="mono" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a href="#/privacy" class="mono">Privacy</a>
+      <a href="#/imprint" class="mono">Imprint</a>
     </footer>
   </div>
 </template>
@@ -64,13 +67,32 @@ import HeroTile from './components/hero/HeroTile.vue'
   grid-template-rows: 246px 246px 246px;
   gap: var(--grid-gap);
   grid-template-areas:
-    'hero   webgis webgis sync'
-    'hero   webgis webgis settings'
-    'repo   stack  experience experience';
+    'hero     webgis webgis     sync'
+    'hero     webgis webgis     free'
+    'settings stack  experience experience';
 }
 
 .footer {
-  padding: 16px 24px;
+  display: flex;
+  gap: 20px;
+  padding: 12px 24px;
+}
+.footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px; /* WCAG 2.5.8 target size */
+  font-size: 13px;
+}
+
+/* Empty slot (Handoff v3): only a small mono label */
+.free :deep(.title) {
+  font-size: 11px;
+  font-weight: 400;
+  font-family: var(--font-mono);
+  color: var(--color-text-muted);
+}
+.free :deep(.todo) {
+  display: none;
 }
 
 /* Small screens: simple single column (to be designed properly later) */

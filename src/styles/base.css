@@ -10,7 +10,7 @@ body {
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: var(--font-size-body);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -19,9 +19,10 @@ button {
   color: inherit;
 }
 
-/* One focus style for everything (Handoff v2.2: 2px indigo-400, offset 2) */
+/* One focus style for everything (Handoff v2.2: 2px indigo-400, offset 2;
+   AAA mode: 3px) */
 :focus-visible {
-  outline: 2px solid var(--color-focus);
+  outline: var(--focus-width) solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -39,11 +40,16 @@ button {
   white-space: nowrap;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-  }
+/* Reduced motion: data-motion is set by useSettings() from the
+   system setting (prefers-reduced-motion) */
+[data-motion='reduced'] *,
+[data-motion='reduced'] *::before,
+[data-motion='reduced'] *::after {
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+}
+
+/* AAA mode: links are always underlined, not only on hover */
+[data-contrast='aaa'] a {
+  text-decoration: underline;
 }

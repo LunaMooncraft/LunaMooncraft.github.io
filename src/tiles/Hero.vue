@@ -7,30 +7,34 @@
  *    (A carousel that loops forever fails WCAG 2.2.2 Pause/Stop/Hide.)
  *  – Hover or keyboard focus inside the tile pauses the autoplay.
  *  – Clicking a dot jumps there and stops the autoplay for good.
- *  – prefers-reduced-motion: no autoplay, show "Create" straight away.
+ *  – Reduced motion (system setting prefers-reduced-motion):
+ *    no autoplay, show "Create" straight away.
  */
 import { computed, onBeforeUnmount, onMounted, ref, type Component } from 'vue'
-import BaseTile from '../BaseTile.vue'
-import TileCta from '../TileCta.vue'
-import ScreenDesign from './ScreenDesign.vue'
-import ScreenCode from './ScreenCode.vue'
-import ScreenVisualize from './ScreenVisualize.vue'
-import ScreenCreate from './ScreenCreate.vue'
+import BaseTile from '../components/BaseTile.vue'
+import { useSettings } from '../composables/useSettings'
+import TileCta from '../components/TileCta.vue'
+import ScreenDesign from './hero/ScreenDesign.vue'
+import ScreenCode from './hero/ScreenCode.vue'
+import ScreenVisualize from './hero/ScreenVisualize.vue'
+import ScreenCreate from './hero/ScreenCreate.vue'
 
 interface HeroState {
   id: string
   verb: string
   sub: string
-  /** CSS colour for verb, screen border and active dot */
+  /** Shape colour: screen border and active dot */
   color: string
+  /** Text colour for the verb (can differ from the shape colour, e.g. in AAA) */
+  textColor: string
   screen: Component
 }
 
 const states: HeroState[] = [
-  { id: 'design', verb: 'Design', sub: 'Making complex spatial data feel simple.', color: 'var(--color-design)', screen: ScreenDesign },
-  { id: 'code', verb: 'Code', sub: 'Building what I design, made to scale.', color: 'var(--color-code)', screen: ScreenCode },
-  { id: 'visualize', verb: 'Visualize', sub: 'Showing what the data means, not just where it is.', color: 'var(--color-geo)', screen: ScreenVisualize },
-  { id: 'create', verb: 'Create', sub: 'Where design, code and geodata meet.', color: 'var(--color-text)', screen: ScreenCreate },
+  { id: 'design', verb: 'Design', sub: 'Making complex spatial data feel simple.', color: 'var(--color-design)', textColor: 'var(--color-design-text)', screen: ScreenDesign },
+  { id: 'code', verb: 'Code', sub: 'Building what I design, made to scale.', color: 'var(--color-code)', textColor: 'var(--color-code-text)', screen: ScreenCode },
+  { id: 'visualize', verb: 'Visualize', sub: 'Showing what the data means, not just where it is.', color: 'var(--color-geo)', textColor: 'var(--color-geo-text)', screen: ScreenVisualize },
+  { id: 'create', verb: 'Create', sub: 'Where design, code and geodata meet.', color: 'var(--color-text)', textColor: 'var(--color-text)', screen: ScreenCreate },
 ]
 
 const LAST = states.length - 1
@@ -69,8 +73,10 @@ function goTo(i: number) {
   index.value = i
 }
 
+const { reducedMotion } = useSettings()
+
 onMounted(() => {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (reducedMotion.value) {
     index.value = LAST
     stopped.value = true
   } else {
@@ -100,7 +106,7 @@ function onFocusOut(e: FocusEvent) {
       <h1 class="headline">
         <span class="stack verb-stack">
           <Transition name="roll">
-            <span :key="current.id" class="verb" :style="{ '--state': current.color }">{{ current.verb }}</span>
+            <span :key="current.id" class="verb" :style="{ color: current.textColor }">{{ current.verb }}</span>
           </Transition>
         </span>
         <span class="what">digital geospatial experiences.</span>
@@ -173,7 +179,6 @@ function onFocusOut(e: FocusEvent) {
   line-height: 52px;
   font-weight: 600;
   letter-spacing: -0.02em;
-  color: var(--state);
 }
 .what {
   display: block;
@@ -211,7 +216,7 @@ function onFocusOut(e: FocusEvent) {
   border-color: transparent;
   background:
     linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
-    linear-gradient(90deg, var(--indigo-400), var(--purple-400), var(--cyan-400)) border-box;
+    linear-gradient(90deg, var(--color-design), var(--color-code), var(--color-geo)) border-box;
 }
 
 /*
@@ -303,7 +308,7 @@ function onFocusOut(e: FocusEvent) {
   width: 6px;
   height: 6px;
   border-radius: 3px;
-  background: var(--zinc-500);
+  background: var(--color-dot-inactive);
   transition: width 200ms ease, background 200ms ease;
 }
 .dot--active::before {

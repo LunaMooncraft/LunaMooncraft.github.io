@@ -1,0 +1,118 @@
+/*
+ * Design tokens as CSS custom properties.
+ *
+ * Two layers, same as the Figma variable collections:
+ *   1. Primitives  (collection "Tailwind")  → raw Tailwind default colours
+ *   2. Semantic    (collection "Theme")     → what a colour is FOR
+ *
+ * Components only ever use the semantic layer. That way a theme
+ * (Light, later Witchy …) only has to re-map layer 2.
+ *
+ * Right now this file is hand-written. Later it gets generated:
+ * Figma variables → Tokens Studio export (JSON) → Style Dictionary → this file.
+ */
+
+:root {
+  /* ── 1. Primitives (Tailwind v4 defaults, hex) ─────────────────── */
+  --zinc-50: #fafafa;
+  --zinc-100: #f4f4f5;
+  --zinc-200: #e4e4e7;
+  --zinc-300: #d4d4d8;
+  --zinc-400: #9f9fa9;
+  --zinc-500: #71717b;
+  --zinc-600: #52525c;
+  --zinc-700: #3f3f46;
+  --zinc-800: #27272a;
+  --zinc-900: #18181b;
+  --zinc-950: #09090b;
+
+  --indigo-300: #a3b3ff;
+  --indigo-400: #7c86ff;
+  --indigo-500: #615fff;
+  --indigo-600: #4f39f6;
+  --indigo-700: #432dd7;
+  --indigo-800: #372aac;
+
+  --cyan-300: #53eafd;
+  --cyan-400: #00d3f2;
+  --cyan-500: #00b8db;
+  --cyan-600: #0092b8;
+  --cyan-700: #007595;
+  --cyan-800: #005f78;
+
+  --purple-300: #dab2ff;
+  --purple-400: #c27aff;
+  --purple-500: #ad46ff;
+  --purple-600: #9810fa;
+  --purple-800: #6e11b0;
+
+  /* ── Typography & shape ────────────────────────────────────────── */
+  --font-sans: 'Geist Variable', system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+  --radius-tile: 16px;
+  --radius-sm: 8px;
+  --tile-padding: 24px;
+  --grid-gap: 16px;
+  --font-size-body: 14px;
+  --focus-width: 2px;
+}
+
+/* ── 2. Semantic tokens ────────────────────────────────────────────
+ * The site is dark only. One switch on <html> (set by useSettings):
+ *   data-contrast = aa | aaa
+ * Same layout, only these tokens change (Figma: Handoff v2.2,
+ * section "Themes · Light + AAA · contrast check", dark parts).
+ *
+ * Accent colours come in two flavours:
+ *   --color-geo / -design / -code             shapes: lanes, dots, borders
+ *   --color-geo-text / -design-text / -code-text   text, needs more contrast
+ */
+
+/* Dark · AA (default) */
+:root {
+  --color-bg: var(--zinc-950);
+  --color-surface: var(--zinc-900);
+  --color-border: var(--zinc-800);
+  --color-border-control: var(--zinc-700);
+  --color-text: var(--zinc-100);
+  --color-text-muted: var(--zinc-400); /* min. 4.5:1 on surface */
+  --color-decor: var(--zinc-600); /* decorative only: map points, tree lines */
+  --color-dot-inactive: var(--zinc-500); /* 3:1 for UI parts */
+
+  --color-accent: var(--indigo-400); /* links, UI */
+  --color-accent-strong: var(--indigo-500);
+  --color-focus: var(--indigo-400);
+  --color-button: var(--indigo-600);
+
+  --color-geo: var(--cyan-400);
+  --color-design: var(--indigo-400);
+  --color-code: var(--purple-400);
+  --color-geo-text: var(--cyan-400);
+  --color-design-text: var(--indigo-400);
+  --color-code-text: var(--purple-400);
+
+  --color-control-active-bg: var(--zinc-700);
+  --color-control-active-text: var(--zinc-50);
+  --color-switch-off: var(--zinc-700);
+
+  color-scheme: dark;
+}
+
+
+/* AAA: larger body text, thicker focus ring, underlined links */
+[data-contrast='aaa'] {
+  --font-size-body: 15px;
+  --focus-width: 3px;
+  --color-button: var(--indigo-700);
+}
+
+/* Dark · AAA (lowest 8.9:1) */
+[data-contrast='aaa'] {
+  --color-text-muted: var(--zinc-300);
+  --color-border: var(--zinc-700);
+  --color-accent: var(--indigo-300);
+  --color-focus: var(--indigo-300);
+  --color-design-text: var(--indigo-300);
+  --color-code-text: var(--purple-300);
+}
+

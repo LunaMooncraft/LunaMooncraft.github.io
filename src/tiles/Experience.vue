@@ -17,9 +17,9 @@
  */
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { line, curveBumpX } from 'd3-shape'
-import BaseTile from '../BaseTile.vue'
-import { stations, lanes, type Lane } from '../../data/experience'
-import { geo, x, toDate } from './useTimelineScale'
+import BaseTile from '../components/BaseTile.vue'
+import { stations, lanes, type Lane } from '../data/experience'
+import { geo, x, toDate } from './experience/scale'
 
 // ── State ────────────────────────────────────────────────────────────
 const activeIndex = ref(stations.length - 1) // default = latest station
@@ -324,7 +324,7 @@ const laneLabels: { lane: Lane; label: string }[] = [
   background: var(--lane);
 }
 .chip:hover {
-  background: var(--zinc-800);
+  background: var(--color-border);
 }
 .chip[aria-pressed='true'] {
   border-color: var(--lane);
@@ -405,12 +405,12 @@ const laneLabels: { lane: Lane; label: string }[] = [
 }
 .capsule {
   fill: var(--color-surface);
-  stroke: var(--zinc-100);
+  stroke: var(--color-text);
   stroke-width: 1.5;
 }
 .capsule-ring {
   fill: none;
-  stroke: var(--zinc-100);
+  stroke: var(--color-text);
   stroke-width: 1.5;
 }
 .playhead {
@@ -418,11 +418,11 @@ const laneLabels: { lane: Lane; label: string }[] = [
   pointer-events: none;
 }
 .playhead line {
-  stroke: var(--zinc-100);
+  stroke: var(--color-text);
   stroke-width: 1.5;
 }
 .playhead circle {
-  fill: var(--zinc-100);
+  fill: var(--color-text);
 }
 .axis text {
   font-family: var(--font-mono);
@@ -441,7 +441,7 @@ const laneLabels: { lane: Lane; label: string }[] = [
   padding: 0;
   border: none;
   border-radius: 50%;
-  background: var(--zinc-800);
+  background: var(--color-border);
   cursor: pointer;
   display: grid;
   place-items: center;
@@ -449,6 +449,6 @@ const laneLabels: { lane: Lane; label: string }[] = [
 .play svg {
   width: 16px;
   height: 16px;
-  fill: var(--zinc-100);
+  fill: var(--color-text);
 }
 </style>

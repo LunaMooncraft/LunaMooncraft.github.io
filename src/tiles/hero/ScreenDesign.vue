@@ -28,14 +28,14 @@ const rows = Array.from({ length: 10 }, (_, i) => 14 + i * 12)
 </template>
 
 <style scoped>
-.panel { fill: color-mix(in srgb, var(--indigo-500) 18%, var(--color-surface)); }
-.bar { fill: var(--indigo-400); }
+.panel { fill: color-mix(in srgb, var(--color-design) 18%, var(--color-surface)); }
+.bar { fill: var(--color-design); }
 .bar--soft { opacity: 0.6; }
-.grid circle { fill: var(--zinc-600); }
+.grid circle { fill: var(--color-decor); }
 .card {
-  fill: color-mix(in srgb, var(--indigo-500) 12%, transparent);
-  stroke: var(--indigo-400);
+  fill: color-mix(in srgb, var(--color-design) 12%, transparent);
+  stroke: var(--color-design);
 }
-.redline { stroke: var(--indigo-400); }
-.label { font: 7px var(--font-mono); fill: var(--indigo-300); }
+.redline { stroke: var(--color-design); }
+.label { font: 7px var(--font-mono); fill: var(--color-design-text); }
 </style>

@@ -28,15 +28,15 @@ import { points, query, isInside } from './points'
 
 <style scoped>
 .query {
-  fill: color-mix(in srgb, var(--cyan-400) 10%, transparent);
-  stroke: var(--cyan-400);
+  fill: color-mix(in srgb, var(--color-geo) 10%, transparent);
+  stroke: var(--color-geo);
 }
-.pt { fill: var(--zinc-600); }
-.hit { fill: var(--cyan-400); }
-.card { fill: var(--color-surface); stroke: var(--indigo-400); }
-.bar { fill: var(--indigo-400); }
+.pt { fill: var(--color-decor); }
+.hit { fill: var(--color-geo); }
+.card { fill: var(--color-surface); stroke: var(--color-design); }
+.bar { fill: var(--color-design); }
 .bar--soft { opacity: 0.6; }
-.popover { fill: var(--zinc-950); stroke: var(--zinc-100); }
-.tag { font: 8px var(--font-mono); fill: var(--purple-400); }
-.value { font: 9px var(--font-mono); fill: var(--zinc-100); }
+.popover { fill: var(--color-bg); stroke: var(--color-text); }
+.tag { font: 8px var(--font-mono); fill: var(--color-code-text); }
+.value { font: 9px var(--font-mono); fill: var(--color-text); }
 </style>

@@ -3,9 +3,9 @@
  * Tech Stack tile: top 4 skills per area in three columns.
  * The whole tile links to the full, filterable stack (/stack subpage).
  */
-import BaseTile from '../BaseTile.vue'
-import TileCta from '../TileCta.vue'
-import { stack } from '../../data/stack'
+import BaseTile from '../components/BaseTile.vue'
+import TileCta from '../components/TileCta.vue'
+import { stack } from '../data/stack'
 </script>
 
 <template>
