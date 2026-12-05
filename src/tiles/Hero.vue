@@ -2,11 +2,12 @@
 /**
  * Hero tile: four states (Design → Code → Visualize → Create).
  *
- * Behaviour (Handoff v2.2):
- *  – Autoplay: 6 s per state, ONE pass only, then it rests on "Create".
- *    (A carousel that loops forever fails WCAG 2.2.2 Pause/Stop/Hide.)
+ * Behaviour:
+ *  – Autoplay: 6 s per state, loops (Create → Design → …).
+ *  – A looping carousel needs a visible pause control (WCAG 2.2.2
+ *    Pause/Stop/Hide), so there is a small ❚❚/▶ button next to the dots.
  *  – Hover or keyboard focus inside the tile pauses the autoplay.
- *  – Clicking a dot jumps there and stops the autoplay for good.
+ *  – Clicking a dot jumps there and stops the autoplay (▶ starts it again).
  *  – Reduced motion (system setting prefers-reduced-motion):
  *    no autoplay, show "Create" straight away.
  */
@@ -45,15 +46,14 @@ const current = computed(() => states[index.value])
 
 // ── Autoplay ─────────────────────────────────────────────────────────
 let timer: number | undefined
-const stopped = ref(false) // true after a dot click or at the end
+const stopped = ref(false) // true after a dot click or the pause button
 const paused = ref(false) // true while hovered / focused
 
 function schedule() {
   window.clearTimeout(timer)
-  if (stopped.value || paused.value || index.value === LAST) return
+  if (stopped.value || paused.value) return
   timer = window.setTimeout(() => {
-    index.value++
-    if (index.value === LAST) stopped.value = true
+    index.value = (index.value + 1) % states.length
     schedule()
   }, STEP_MS)
 }
@@ -64,6 +64,11 @@ function pause() {
 }
 function resume() {
   paused.value = false
+  schedule()
+}
+
+function togglePlay() {
+  stopped.value = !stopped.value
   schedule()
 }
 
@@ -133,6 +138,15 @@ function onFocusOut(e: FocusEvent) {
         <TileCta href="#/about" label="More about me" />
 
         <div class="dots" role="group" aria-label="Intro slides">
+          <button
+            type="button"
+            class="toggle"
+            :aria-label="stopped ? 'Play intro' : 'Pause intro'"
+            @click="togglePlay"
+          >
+            <svg v-if="stopped" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11l9-5.5z" /></svg>
+            <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h3v12H8zM13 6h3v12h-3z" /></svg>
+          </button>
           <button
             v-for="(s, i) in states"
             :key="s.id"
@@ -279,13 +293,19 @@ function onFocusOut(e: FocusEvent) {
 
 .footer {
   margin-top: auto;
+  /* The 24px buttons are taller than the 16px link line. Pull the row down
+     by 4px so the link sits exactly where every other tile CTA sits
+     (24px from the bottom, e.g. "All Skills →"), with the dots centred on it. */
+  margin-bottom: -4px;
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
-/* TileCta uses margin-top: auto for the column layout; not needed in this row */
+/* TileCta uses margin-top: auto + align-self: flex-start for the column
+   layout; in this row it has to be centred like the dots */
 .footer :deep(.cta) {
   margin-top: 0;
+  align-self: center;
 }
 
 .dots {
@@ -310,6 +330,26 @@ function onFocusOut(e: FocusEvent) {
   border-radius: 3px;
   background: var(--color-dot-inactive);
   transition: width 200ms ease, background 200ms ease;
+}
+.toggle {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  margin-right: 4px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.toggle svg {
+  width: 14px;
+  height: 14px;
+  fill: var(--color-text-muted);
+  transition: fill 150ms ease;
+}
+.toggle:hover svg {
+  fill: var(--color-text);
 }
 .dot--active::before {
   width: 18px;
