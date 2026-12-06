@@ -101,7 +101,7 @@ function onFocusOut(e: FocusEvent) {
 <template>
   <BaseTile area="hero" title="Intro">
     <div class="hero" @mouseenter="pause" @mouseleave="resume" @focusin="pause" @focusout="onFocusOut">
-      <p class="label mono">M.Sc. UXD student</p>
+      <p class="label mono">UXD student M.Sc.</p>
 
       <!--
         Real crossfade: old and new state are on screen at the same time,

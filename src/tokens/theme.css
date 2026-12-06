@@ -100,9 +100,11 @@
   --color-geo: var(--cyan-400);
   --color-design: var(--indigo-400);
   --color-code: var(--purple-400);
+  --color-ai: var(--slate-300); /* AI stays neutral (no 4th accent) */
   --color-geo-text: var(--cyan-400);
   --color-design-text: var(--indigo-400);
   --color-code-text: var(--purple-400);
+  --color-ai-text: var(--slate-300);
 
   --color-control-active-bg: var(--slate-700);
   --color-control-active-text: var(--slate-50);

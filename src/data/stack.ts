@@ -6,7 +6,7 @@
 export type StackArea = 'code' | 'design' | 'geo'
 
 export const stack: { area: StackArea; label: string; skills: string[] }[] = [
-  { area: 'code', label: 'Code', skills: ['Vue 3', 'TypeScript', 'd3', 'WebGL'] },
-  { area: 'design', label: 'Design', skills: ['Figma', 'Design systems', 'UX research', 'Prototyping'] },
+  { area: 'code', label: 'Code', skills: ['Vue 3', 'TypeScript', 'HTML/CSS', 'WebGL'] },
+  { area: 'design', label: 'Design', skills: ['Figma', 'Design systems', 'UX strategy', 'HMI'] },
   { area: 'geo', label: 'Geo', skills: ['OpenLayers', 'MapLibre', 'QGIS', 'H3'] },
 ]

@@ -36,7 +36,8 @@ import { stack } from '../data/stack'
 }
 .columns {
   display: grid;
-  grid-template-columns: repeat(3, 96px); /* fixed columns as in Figma */
+  grid-template-columns: repeat(3, 84px); /* fixed columns, Handoff v3.2 */
+  column-gap: 12px;
   margin-top: 14px;
 }
 .col__label {
@@ -62,7 +63,7 @@ import { stack } from '../data/stack'
   font-size: 13px;
   line-height: 16px;
   color: var(--color-text-muted);
-  white-space: nowrap;
+  /* long names wrap to two lines instead of overflowing the column */
 }
 /* Top skill per column is brighter */
 .skills li:first-child {
