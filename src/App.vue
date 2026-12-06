@@ -135,16 +135,63 @@ function closeStack() {
   display: none;
 }
 
-/* Small screens: simple single column (to be designed properly later) */
-@media (max-width: 1100px) {
+/*
+ * Responsive (Figma: Handoff v3.2, "Responsive · tablet 834 + mobile 390").
+ * Desktop (≥ 1200 px) is the one-screen bento above. Smaller screens stack
+ * the tiles and the page scrolls. Tiles keep their content; only their
+ * size and order change here.
+ */
+
+/* Tablet 768–1199: two columns */
+@media (max-width: 1199px) {
+  .page {
+    padding: 0 32px 32px;
+  }
+  .nav,
+  .footer {
+    padding-left: 0;
+  }
+  .footer {
+    padding-top: 24px;
+  }
+  .bento {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 300px 572px 246px 246px 115px;
+    grid-template-areas:
+      'hero       hero'
+      'webgis     webgis'
+      'sync       stack'
+      'experience experience'
+      'settings   settings';
+  }
+  /* The big free tile has no place in the stacked layout */
+  .free {
+    display: none;
+  }
+  .subpage {
+    height: auto;
+    min-height: 60vh;
+  }
+}
+
+/* Mobile < 768: one column */
+@media (max-width: 767px) {
+  .page {
+    padding: 0 16px 16px;
+  }
+  .nav {
+    height: 56px;
+  }
   .bento {
     grid-template-columns: 1fr;
-    grid-template-rows: none;
-    grid-auto-rows: minmax(246px, auto);
-    grid-template-areas: none;
-  }
-  .bento > :deep(.tile) {
-    grid-area: auto !important;
+    grid-template-rows: 508px 460px 350px 246px 246px 115px;
+    grid-template-areas:
+      'hero'
+      'webgis'
+      'experience'
+      'sync'
+      'stack'
+      'settings';
   }
 }
 </style>

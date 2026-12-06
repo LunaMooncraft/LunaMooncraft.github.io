@@ -56,6 +56,22 @@ function openPanel(key: Key) {
 function closePanel() {
   open.value = null
 }
+// ── Bottom sheet (mobile): swipe down on the grabber closes it ─────────
+let grabY: number | null = null
+function onGrabStart(e: PointerEvent) {
+  grabY = e.clientY
+  ;(e.currentTarget as Element).setPointerCapture(e.pointerId)
+}
+function onGrabMove(e: PointerEvent) {
+  if (grabY !== null && e.clientY - grabY > 60) {
+    grabY = null
+    closePanel()
+  }
+}
+function onGrabEnd() {
+  grabY = null
+}
+
 // The new view only exists once the transition has swapped it in,
 // so focus is moved here (not right after the click).
 function onAfterEnter() {
@@ -87,9 +103,14 @@ function onAfterEnter() {
     </BaseTile>
 
     <PlaceholderTile area="mini-1" title="1×1 free" class="mini" />
-    <PlaceholderTile area="mini-2" title="1×1 free" class="mini" />
+    <PlaceholderTile area="mini-2" title="1×1 free" class="mini mini--2" />
 
-    <!-- Panel of one setting, covers the whole slot -->
+    <!-- Mobile only: dimmed page behind the bottom sheet, tap closes -->
+    <Transition name="scrim">
+      <div v-if="openItem" class="scrim" aria-hidden="true" @click="closePanel" />
+    </Transition>
+
+    <!-- Panel of one setting, covers the whole slot (mobile: bottom sheet) -->
     <Transition name="panel" @after-enter="onAfterEnter" @after-leave="onAfterEnter">
       <section
         v-if="openItem"
@@ -98,6 +119,15 @@ function onAfterEnter() {
         :aria-label="`${openItem.label} settings`"
         @keydown.esc="closePanel"
       >
+        <!-- Mobile only: drag the grabber down to close -->
+        <div
+          class="grabber"
+          aria-hidden="true"
+          @pointerdown="onGrabStart"
+          @pointermove="onGrabMove"
+          @pointerup="onGrabEnd"
+          @pointercancel="onGrabEnd"
+        />
         <h2 class="title">
           <button ref="backBtn" type="button" class="back" @click="closePanel">
             <span aria-hidden="true">‹</span>
@@ -220,6 +250,12 @@ function onAfterEnter() {
   color: var(--color-text-muted);
 }
 
+/* Only on mobile (see the media query below) */
+.scrim,
+.grabber {
+  display: none;
+}
+
 /* Panel grows out of the tile (~250 ms) */
 .panel-enter-active {
   transition: opacity 200ms ease, transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -231,5 +267,85 @@ function onAfterEnter() {
 .panel-leave-to {
   opacity: 0;
   transform: scale(0.96);
+}
+
+/* ── Tablet: Settings tile + one free mini side by side, 115 high ── */
+@media (max-width: 1199px) {
+  .slot {
+    grid-template-rows: 1fr;
+    grid-template-areas: 'settings-tile mini-1';
+  }
+  .mini--2 {
+    display: none;
+  }
+  /* The panel needs the desktop height: it grows upwards from the tile */
+  .panel {
+    inset: auto auto 0 0;
+    width: calc(50% - var(--grid-gap) / 2);
+    height: 246px;
+    transform-origin: bottom center;
+  }
+}
+
+/* ── Mobile: Settings tile only, panel as bottom sheet ── */
+@media (max-width: 767px) {
+  .slot {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'settings-tile';
+  }
+  .mini {
+    display: none;
+  }
+  .scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgb(2 6 24 / 0.6);
+  }
+  .panel {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 61;
+    width: auto;
+    height: auto;
+    min-height: 280px;
+    padding: 12px 16px calc(24px + env(safe-area-inset-bottom));
+    border-radius: 16px 16px 0 0;
+    border-bottom: none;
+  }
+  /* 44 px high touch area, the visible bar is drawn by ::after */
+  .grabber {
+    display: grid;
+    place-items: center;
+    height: 44px;
+    margin: -12px -16px 0;
+    touch-action: none;
+    cursor: grab;
+  }
+  .grabber::after {
+    content: '';
+    width: 36px;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--slate-600);
+  }
+  .panel-enter-from,
+  .panel-leave-to {
+    opacity: 1;
+    transform: translateY(100%);
+  }
+  .panel-enter-active,
+  .panel-leave-active {
+    transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .scrim-enter-active,
+  .scrim-leave-active {
+    transition: opacity 200ms ease;
+  }
+  .scrim-enter-from,
+  .scrim-leave-to {
+    opacity: 0;
+  }
 }
 </style>

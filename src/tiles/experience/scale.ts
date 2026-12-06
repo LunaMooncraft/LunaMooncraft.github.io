@@ -11,6 +11,7 @@ export const toDate = (ym: string) => {
  * Keeping these numbers in one place makes it easy to tweak the layout.
  */
 export const geo = {
+  /** desktop defaults; the real width is measured (see Experience.vue) */
   width: 664,
   height: 246,
   xStart: 60,
@@ -26,8 +27,12 @@ export const geo = {
   playheadBottom: 210,
 } as const
 
-/** Time → x. 2011 sits at the left edge, "now" at the right edge. */
-export const x = scaleTime()
-  .domain([new Date(2011, 0, 1), new Date(2026, 0, 1)])
-  .range([geo.xStart, geo.xEnd])
-  .clamp(true)
+/**
+ * Time → x. 2011 sits at xStart, "now" at xEnd.
+ * Both depend on the tile width (responsive), see Experience.vue.
+ */
+export const timeScale = (xStart: number, xEnd: number) =>
+  scaleTime()
+    .domain([new Date(2011, 0, 1), new Date(2026, 0, 1)])
+    .range([xStart, xEnd])
+    .clamp(true)

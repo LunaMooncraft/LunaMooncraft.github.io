@@ -15,11 +15,11 @@
  * The legend buttons filter by lane: other lanes dim to 15 % and the
  * arrow keys skip stations that are filtered out.
  */
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { line, curveBumpX } from 'd3-shape'
 import BaseTile from '../components/BaseTile.vue'
 import { stations, lanes, type Lane } from '../data/experience'
-import { geo, x, toDate } from './experience/scale'
+import { geo, timeScale, toDate } from './experience/scale'
 
 // ── State ────────────────────────────────────────────────────────────
 const activeIndex = ref(stations.length - 1) // default = latest station
@@ -34,47 +34,75 @@ const active = computed(() => stations[activeIndex.value])
 type Pt = [number, number]
 const path = line<Pt>().curve(curveBumpX)
 
-const mergeX = x(toDate(lanes.merge))
-const bendX = mergeX - geo.mergeBend
+// ── Responsive geometry ──────────────────────────────────────────────
+// The SVG is as wide as the tile. The time axis runs from xStart to
+// width − 24 (desktop 60 → 640). Narrow tiles (mobile) start at 40 and
+// bend into the bundle over 30 px instead of 45.
+const svgEl = ref<SVGSVGElement>()
+const width = ref<number>(geo.width)
+let resizeObserver: ResizeObserver | undefined
+onMounted(() => {
+  resizeObserver = new ResizeObserver(([entry]) => {
+    if (entry.contentRect.width > 0) width.value = Math.round(entry.contentRect.width)
+  })
+  resizeObserver.observe(svgEl.value!)
+})
+onBeforeUnmount(() => resizeObserver?.disconnect())
 
-const lanePaths = {
-  geo: path([
-    [geo.xStart, geo.laneY.geo],
-    [bendX, geo.laneY.geo],
-    [mergeX, geo.bundleY.geo],
-    [geo.xEnd, geo.bundleY.geo],
-  ])!,
-  designDashed: path([
-    [x(toDate(lanes.design.branch)), geo.laneY.design],
-    [x(toDate(lanes.design.solidFrom)), geo.laneY.design],
-  ])!,
-  design: path([
-    [x(toDate(lanes.design.solidFrom)), geo.laneY.design],
-    [geo.xEnd, geo.bundleY.design],
-  ])!,
-  codeDashed: path([
-    [x(toDate(lanes.code.branch)), geo.laneY.code],
-    [x(toDate(lanes.code.solidFrom)), geo.laneY.code],
-  ])!,
-  code: path([
-    [x(toDate(lanes.code.solidFrom)), geo.laneY.code],
-    [bendX, geo.laneY.code],
-    [mergeX, geo.bundleY.code],
-    [geo.xEnd, geo.bundleY.code],
-  ])!,
-}
+const compact = computed(() => width.value < 500)
+const layout = computed(() => ({
+  xStart: compact.value ? 40 : geo.xStart,
+  xEnd: width.value - 24,
+  mergeBend: compact.value ? 30 : geo.mergeBend,
+}))
+const x = computed(() => timeScale(layout.value.xStart, layout.value.xEnd))
+
+const lanePaths = computed(() => {
+  const X = (d: string) => x.value(toDate(d))
+  const { xStart, xEnd, mergeBend } = layout.value
+  const mergeX = X(lanes.merge)
+  const bendX = mergeX - mergeBend
+  return {
+    geo: path([
+      [xStart, geo.laneY.geo],
+      [bendX, geo.laneY.geo],
+      [mergeX, geo.bundleY.geo],
+      [xEnd, geo.bundleY.geo],
+    ])!,
+    designDashed: path([
+      [X(lanes.design.branch), geo.laneY.design],
+      [X(lanes.design.solidFrom), geo.laneY.design],
+    ])!,
+    design: path([
+      [X(lanes.design.solidFrom), geo.laneY.design],
+      [xEnd, geo.bundleY.design],
+    ])!,
+    codeDashed: path([
+      [X(lanes.code.branch), geo.laneY.code],
+      [X(lanes.code.solidFrom), geo.laneY.code],
+    ])!,
+    code: path([
+      [X(lanes.code.solidFrom), geo.laneY.code],
+      [bendX, geo.laneY.code],
+      [mergeX, geo.bundleY.code],
+      [xEnd, geo.bundleY.code],
+    ])!,
+  }
+})
 
 // ── Stations → screen positions ──────────────────────────────────────
-const points = stations.map((s) => ({
-  ...s,
-  cx: s.id === 'msc' ? geo.xEnd : x(toDate(s.start)), // "now" is always the right edge
-  cy: s.lane === 'all' ? (geo.bundleY.geo + geo.bundleY.code) / 2 : geo.laneY[s.lane],
-}))
+const points = computed(() =>
+  stations.map((s) => ({
+    ...s,
+    cx: s.id === 'msc' ? layout.value.xEnd : x.value(toDate(s.start)), // "now" is always the right edge
+    cy: s.lane === 'all' ? (geo.bundleY.geo + geo.bundleY.code) / 2 : geo.laneY[s.lane],
+  })),
+)
 
-const axisTicks = [
-  ...[2011, 2015, 2018, 2021].map((y) => ({ label: String(y), x: x(new Date(y, 0, 1)) })),
-  { label: 'now', x: geo.xEnd },
-]
+const axisTicks = computed(() => [
+  ...[2011, 2015, 2018, 2021].map((y) => ({ label: String(y), x: x.value(new Date(y, 0, 1)) })),
+  { label: 'now', x: layout.value.xEnd },
+])
 
 // ── Filtering ────────────────────────────────────────────────────────
 const isVisible = (lane: Lane | 'all') => !filter.value || lane === 'all' || lane === filter.value
@@ -85,7 +113,7 @@ function toggleFilter(lane: Lane) {
 }
 
 // ── Selecting ────────────────────────────────────────────────────────
-const selectable = computed(() => points.map((p, i) => ({ p, i })).filter(({ p }) => isVisible(p.lane)))
+const selectable = computed(() => points.value.map((p, i) => ({ p, i })).filter(({ p }) => isVisible(p.lane)))
 
 function nearestIndex(px: number) {
   let best = selectable.value[0]
@@ -119,24 +147,45 @@ function onKeydown(e: KeyboardEvent) {
 }
 
 // Pointer: convert screen px → SVG px, then snap to nearest station.
-const svgEl = ref<SVGSVGElement>()
 const dragging = ref(false)
 
 function svgX(e: PointerEvent) {
   const rect = svgEl.value!.getBoundingClientRect()
-  return ((e.clientX - rect.left) / rect.width) * geo.width
+  return ((e.clientX - rect.left) / rect.width) * width.value
 }
+// Touch: a swipe steps one station (stations can be closer than a finger),
+// a tap snaps to the nearest one. Mouse/pen: press and drag snaps live.
+let touchStartX: number | null = null
+
 function onPointerDown(e: PointerEvent) {
   stop()
-  dragging.value = true
   ;(e.currentTarget as Element).setPointerCapture(e.pointerId)
+  if (e.pointerType === 'touch') {
+    touchStartX = e.clientX
+    return
+  }
+  dragging.value = true
   activeIndex.value = nearestIndex(svgX(e))
 }
 function onPointerMove(e: PointerEvent) {
   if (dragging.value) activeIndex.value = nearestIndex(svgX(e))
 }
-function onPointerUp() {
+function onPointerUp(e: PointerEvent) {
   dragging.value = false
+  if (touchStartX === null) return
+  const dx = e.clientX - touchStartX
+  touchStartX = null
+  if (Math.abs(dx) > 30) step(dx < 0 ? 1 : -1)
+  else activeIndex.value = nearestIndex(svgX(e))
+}
+
+function prev() {
+  stop()
+  step(-1)
+}
+function next() {
+  stop()
+  step(1)
 }
 
 // ── Autoplay (one pass, then rest on the latest station) ────────────
@@ -166,7 +215,7 @@ const laneLabels: { lane: Lane; label: string }[] = [
 </script>
 
 <template>
-  <BaseTile area="experience" title="Experience">
+  <BaseTile area="experience" title="Experience" class="experience">
     <header class="head">
       <h2 class="title">Experience</h2>
 
@@ -208,10 +257,30 @@ const laneLabels: { lane: Lane; label: string }[] = [
       <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h3v12H8zM13 6h3v12h-3z" /></svg>
     </button>
 
+    <!-- Narrow tiles (mobile): big ‹ ▶ › controls instead of the small play button -->
+    <div class="controls" role="group" aria-label="Timeline controls">
+      <button type="button" class="ctrl" aria-label="Previous station" @click="prev">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" class="chev" /></svg>
+      </button>
+      <button
+        type="button"
+        class="ctrl"
+        :aria-label="playing ? 'Pause timeline' : 'Play timeline'"
+        :aria-pressed="playing"
+        @click="play"
+      >
+        <svg v-if="!playing" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11l9-5.5z" /></svg>
+        <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h3v12H8zM13 6h3v12h-3z" /></svg>
+      </button>
+      <button type="button" class="ctrl" aria-label="Next station" @click="next">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" class="chev" /></svg>
+      </button>
+    </div>
+
     <svg
       ref="svgEl"
       class="timeline"
-      :viewBox="`0 0 ${geo.width} ${geo.height}`"
+      :viewBox="`0 0 ${width} ${geo.height}`"
       role="slider"
       tabindex="0"
       aria-label="Career timeline"
@@ -223,9 +292,10 @@ const laneLabels: { lane: Lane; label: string }[] = [
       @pointerdown="onPointerDown"
       @pointermove="onPointerMove"
       @pointerup="onPointerUp"
+      @pointercancel="onPointerUp"
     >
       <!-- Invisible hit area: only the timeline band reacts to the pointer -->
-      <rect class="hit" x="48" y="140" width="608" height="96" />
+      <rect class="hit" :x="layout.xStart - 12" y="140" :width="layout.xEnd - layout.xStart + 24" height="96" />
 
       <!-- Lanes -->
       <g fill="none" stroke-width="2" stroke-linecap="round">
@@ -461,5 +531,72 @@ const laneLabels: { lane: Lane; label: string }[] = [
   width: 16px;
   height: 16px;
   fill: var(--color-text);
+}
+
+/* ── Mobile controls (hidden on wide tiles) ── */
+.controls {
+  display: none;
+}
+.ctrl {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-border);
+  cursor: pointer;
+}
+.ctrl svg {
+  width: 20px;
+  height: 20px;
+  fill: var(--color-text);
+}
+.ctrl .chev {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ── Narrow tile (mobile, Handoff v3.2 responsive) ──
+   Text on top, ‹ ▶ › below it, then the lanes. */
+.experience {
+  container-type: inline-size;
+}
+@container (max-width: 499px) {
+  .station {
+    grid-template-columns: 1fr;
+    gap: 11px;
+  }
+  .play {
+    display: none;
+  }
+  .controls {
+    display: flex;
+    gap: 8px;
+    position: absolute;
+    top: 196px;
+    left: var(--tile-padding);
+    z-index: 2;
+  }
+  .timeline {
+    inset: 104px 0 auto 0;
+    height: 246px;
+  }
+}
+
+/* Touch: 44 px hit area for the filter chips (visual stays 24) */
+@media (pointer: coarse) {
+  .chip {
+    position: relative;
+  }
+  .chip::after {
+    content: '';
+    position: absolute;
+    inset: -10px -3px;
+  }
 }
 </style>

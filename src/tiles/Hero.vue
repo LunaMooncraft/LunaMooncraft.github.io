@@ -363,4 +363,34 @@ function onFocusOut(e: FocusEvent) {
   width: 18px;
   background: var(--state);
 }
+
+/* Tablet (Handoff v3.2 responsive): landscape tile, 300 high,
+   text left, screen right */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .label {
+    margin-top: 0;
+  }
+  .headline {
+    margin-top: 24px;
+  }
+  .screen {
+    top: 80px;
+    left: auto;
+    right: var(--tile-padding);
+  }
+}
+
+/* Touch: 44×44 hit area around dots and toggle, visuals stay the same */
+@media (pointer: coarse) {
+  .dot,
+  .toggle {
+    position: relative;
+  }
+  .dot::after,
+  .toggle::after {
+    content: '';
+    position: absolute;
+    inset: -10px;
+  }
+}
 </style>

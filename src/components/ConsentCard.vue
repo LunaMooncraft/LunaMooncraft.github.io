@@ -98,4 +98,25 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 :global([data-motion='reduced']) .fade-leave-active {
   transition: none;
 }
+
+/* Tablet: same card, page padding is 32 there */
+@media (max-width: 1199px) {
+  .consent {
+    right: 32px;
+    bottom: 32px;
+  }
+}
+/* Mobile: full width at the bottom, bigger buttons */
+@media (max-width: 767px) {
+  .consent {
+    left: 16px;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    width: auto;
+  }
+  .btn {
+    min-height: 44px;
+    padding: 0 20px;
+  }
+}
 </style>
