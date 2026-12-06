@@ -1,30 +1,27 @@
 <script setup lang="ts">
-/** Code screen: Vue component tree, <MapView> highlighted. */
-const nodes = [
-  { x: 20, y: 26, label: '<App>' },
-  { x: 36, y: 50, label: '<MapView>', active: true },
-  { x: 52, y: 74, label: '<LayerPanel>' },
-  { x: 52, y: 98, label: '<Legend>' },
-  { x: 36, y: 122, label: '<Popover>' },
+/** Code screen: six code lines as bars with line numbers, row 4 highlighted. */
+const lines = [
+  { x: 30, w: 60, y: 20, o: 0.7 },
+  { x: 42, w: 90, y: 36, o: 0.35 },
+  { x: 42, w: 70, y: 52, o: 0.35 },
+  { x: 54, w: 110, y: 67, o: 0.9 },
+  { x: 42, w: 50, y: 84, o: 0.35 },
+  { x: 30, w: 30, y: 100, o: 0.7 },
 ]
 </script>
 
 <template>
   <svg viewBox="0 0 276 140" aria-hidden="true">
-    <g class="tree">
-      <line x1="22" x2="22" y1="30" y2="120" />
-      <line x1="38" x2="38" y1="54" y2="94" />
-      <line x1="30" x2="38" y1="46" y2="46" />
-      <line x1="46" x2="54" y1="70" y2="70" />
-      <line x1="46" x2="54" y1="94" y2="94" />
-      <line x1="30" x2="38" y1="118" y2="118" />
-    </g>
-    <text v-for="n in nodes" :key="n.label" :x="n.x" :y="n.y" :class="{ active: n.active }">{{ n.label }}</text>
+    <rect x="6" y="61" width="264" height="18" rx="2" class="highlight" />
+    <template v-for="(l, i) in lines" :key="i">
+      <text x="12" :y="l.y + 2.5" dominant-baseline="central">{{ i + 1 }}</text>
+      <rect :x="l.x" :y="l.y" :width="l.w" height="5" rx="2" class="bar" :opacity="l.o" />
+    </template>
   </svg>
 </template>
 
 <style scoped>
-.tree line { stroke: var(--color-decor); }
-text { font: 10px var(--font-mono); fill: var(--color-text-muted); }
-text.active { fill: var(--color-code-text); }
+.highlight { fill: color-mix(in srgb, var(--color-code) 8%, transparent); }
+.bar { fill: var(--color-code); }
+text { font: 8px var(--font-mono); fill: var(--color-decor); }
 </style>

@@ -14,7 +14,7 @@ import { points, query, isInside } from './points'
       :r="p[2] / 2"
       :class="isInside(p) ? 'hit' : 'pt'"
     />
-    <text x="192" y="112">r = 2 km</text>
+    <rect x="192" y="106" width="28" height="4" rx="2" class="label" />
   </svg>
 </template>
 
@@ -25,5 +25,5 @@ import { points, query, isInside } from './points'
 }
 .pt { fill: var(--color-decor); }
 .hit { fill: var(--color-geo); }
-text { font: 8px var(--font-mono); fill: var(--color-geo-text); }
+.label { fill: var(--color-geo); }
 </style>
