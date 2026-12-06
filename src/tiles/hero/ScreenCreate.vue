@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** Create screen: the three come together: design card + map query + code popover. */
+/** Create screen: the three come together: design card (indigo → purple) on the map query. */
 import { points, query, isInside } from './points'
 </script>
 
@@ -14,15 +14,17 @@ import { points, query, isInside } from './points'
       :r="p[2] / 2"
       :class="isInside(p) ? 'hit' : 'pt'"
     />
-    <!-- design card -->
+    <!-- design + code card -->
+    <defs>
+      <linearGradient id="create-card-border" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="var(--color-design)" />
+        <stop offset="1" stop-color="var(--color-code)" />
+      </linearGradient>
+    </defs>
     <rect x="10" y="10" width="84" height="46" rx="4" class="card" />
     <rect x="20" y="22" width="44" height="5" rx="2" class="bar" />
-    <rect x="20" y="33" width="30" height="4" rx="2" class="bar bar--soft" />
+    <rect x="20" y="33" width="30" height="4" rx="2" class="bar bar--code" />
     <rect x="20" y="42" width="38" height="4" rx="2" class="bar bar--soft" />
-    <!-- code popover -->
-    <rect x="172" y="10" width="94" height="40" rx="4" class="popover" />
-    <text x="181" y="26" class="tag">&lt;Popover&gt;</text>
-    <text x="181" y="40" class="value">12 within 2 km</text>
   </svg>
 </template>
 
@@ -33,10 +35,8 @@ import { points, query, isInside } from './points'
 }
 .pt { fill: var(--color-decor); }
 .hit { fill: var(--color-geo); }
-.card { fill: var(--color-surface); stroke: var(--color-design); }
+.card { fill: var(--color-surface); stroke: url(#create-card-border); }
 .bar { fill: var(--color-design); }
-.bar--soft { opacity: 0.6; }
-.popover { fill: var(--color-bg); stroke: var(--color-text); }
-.tag { font: 8px var(--font-mono); fill: var(--color-code-text); }
-.value { font: 9px var(--font-mono); fill: var(--color-text); }
+.bar--code { fill: var(--color-code); }
+.bar--soft { opacity: 0.5; }
 </style>
