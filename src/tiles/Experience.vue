@@ -45,16 +45,19 @@ const lanePaths = {
     [geo.xEnd, geo.bundleY.geo],
   ])!,
   designDashed: path([
-    [x(toDate(lanes.design.branch)), geo.laneY.geo],
-    [x(toDate(lanes.design.branch)) + 32, geo.laneY.design],
+    [x(toDate(lanes.design.branch)), geo.laneY.design],
     [x(toDate(lanes.design.solidFrom)), geo.laneY.design],
   ])!,
   design: path([
     [x(toDate(lanes.design.solidFrom)), geo.laneY.design],
     [geo.xEnd, geo.bundleY.design],
   ])!,
+  codeDashed: path([
+    [x(toDate(lanes.code.branch)), geo.laneY.code],
+    [x(toDate(lanes.code.solidFrom)), geo.laneY.code],
+  ])!,
   code: path([
-    [x(toDate(lanes.code.from)), geo.laneY.code],
+    [x(toDate(lanes.code.solidFrom)), geo.laneY.code],
     [bendX, geo.laneY.code],
     [mergeX, geo.bundleY.code],
     [geo.xEnd, geo.bundleY.code],
@@ -236,6 +239,14 @@ const laneLabels: { lane: Lane; label: string }[] = [
           :opacity="laneOpacity('design')"
         />
         <path :d="lanePaths.design" class="lane" stroke="var(--color-design)" :opacity="laneOpacity('design')" />
+        <path
+          :d="lanePaths.codeDashed"
+          class="lane"
+          stroke="var(--color-code)"
+          stroke-width="1"
+          stroke-dasharray="3 3"
+          :opacity="laneOpacity('code')"
+        />
         <path :d="lanePaths.code" class="lane" stroke="var(--color-code)" :opacity="laneOpacity('code')" />
       </g>
 

@@ -13,7 +13,7 @@
  * - `retired`: not used any more (chip goes behind "Show N retired").
  */
 export type SkillArea = 'code' | 'design' | 'geo' | 'ai'
-export type StationId = 'apprenticeship' | 'bsc' | 'mpunkt' | 'thesis' | 'ororatech' | 'msc'
+export type StationId = 'apprenticeship' | 'bsc' | 'mpunkt' | 'assistant' | 'ororatech' | 'msc'
 
 export interface Station {
   id: StationId
@@ -35,13 +35,15 @@ export const ym = (d: string) => {
 }
 
 // Chart stations. Geomatics specialist is folded into the apprenticeship,
-// the student assistant job into the thesis, "This site" into the M.Sc.
+// "This site" into the M.Sc., and the bachelor thesis into the student
+// assistant job (the thesis was part of that job, same skills).
+// The Experience tile still shows them as separate stations.
 // Figma section 57: every dot sits at the START of its station.
 export const stations: Station[] = [
   { id: 'apprenticeship', label: 'Apprenticeship', years: '2011–15', start: '2011-09', end: '2015-09' },
   { id: 'bsc', label: 'B.Sc.', years: '2015–20', start: '2015-09', end: '2020-07' },
   { id: 'mpunkt', label: 'mpunkt', years: '2018–19', start: '2018-09', end: '2019-02' },
-  { id: 'thesis', label: 'Thesis', years: '2019–20', start: '2019-08', end: '2020-08' },
+  { id: 'assistant', label: 'Student assistant & thesis', years: '2019–20', start: '2019-08', end: '2020-08' },
   { id: 'ororatech', label: 'OroraTech', years: '2021–26', start: '2021-02', end: '2026-03' },
   { id: 'msc', label: 'M.Sc.', years: '2026–now', start: '2026-01', end: 'now' },
 ]
@@ -91,39 +93,39 @@ export const skills: Skill[] = [
   { name: 'SQL', area: 'code', from: 2013, to: 'now', stations: ['apprenticeship', 'ororatech'] },
   { name: 'Vite', area: 'code', from: 2021, to: 'now', stations: ['ororatech', 'msc'] },
   { name: 'CI/CD', area: 'code', from: 2025, to: 'now', stations: ['ororatech', 'msc'] },
-  { name: 'Git', area: 'code', from: 2015, to: 'now', stations: ['bsc', 'mpunkt', 'thesis', 'ororatech', 'msc'] },
-  { name: 'Bash', area: 'code', from: 2015, to: 'now', stations: ['bsc', 'thesis', 'ororatech', 'msc'] },
+  { name: 'Git', area: 'code', from: 2015, to: 'now', stations: ['bsc', 'mpunkt', 'assistant', 'ororatech', 'msc'] },
+  { name: 'Bash', area: 'code', from: 2015, to: 'now', stations: ['bsc', 'assistant', 'ororatech', 'msc'] },
   { name: 'Playwright', area: 'code', from: 2024, to: 'now', stations: ['ororatech'] },
   { name: 'Linting', area: 'code', from: 2021, to: 'now', stations: ['ororatech'] },
   { name: 'PostHog', area: 'code', from: 2024, to: 'now', stations: ['ororatech'] },
   { name: 'C++', area: 'code', from: 2026, to: 'now', stations: ['msc'] },
   // ── Code: retired (16) ──
   { name: 'Localazy', area: 'code', from: 2021, to: 2026, stations: ['ororatech'], retired: true },
-  { name: 'Python', area: 'code', from: 2018, to: 2021, stations: ['bsc'], retired: true },
+  { name: 'Python', area: 'code', from: 2018, to: 2020, stations: ['bsc'], retired: true },
   { name: 'Vue 2', area: 'code', from: 2021, to: 2025, stations: ['ororatech'], retired: true },
   { name: 'Vuex', area: 'code', from: 2021, to: 2025, stations: ['ororatech'], retired: true },
   { name: 'Buefy', area: 'code', from: 2021, to: 2025, stations: ['ororatech'], retired: true },
   { name: 'eCharts', area: 'code', from: 2023, to: 2026, stations: ['ororatech'], retired: true },
   { name: 'Webpack', area: 'code', from: 2021, to: 2025, stations: ['ororatech'], retired: true },
-  { name: 'Highcharts', area: 'code', from: 2019, to: 2020, stations: ['thesis'], retired: true },
-  { name: 'Laravel', area: 'code', from: 2019, to: 2020, stations: ['thesis'], retired: true },
-  { name: 'Redis', area: 'code', from: 2019, to: 2020, stations: ['thesis'], retired: true },
-  { name: 'Node.js', area: 'code', from: 2019, to: 2020, stations: ['thesis'], retired: true },
-  { name: 'socket.io', area: 'code', from: 2019, to: 2020, stations: ['thesis'], retired: true },
+  { name: 'Highcharts', area: 'code', from: 2019, to: 2020, stations: ['assistant'], retired: true },
+  { name: 'Laravel', area: 'code', from: 2019, to: 2020, stations: ['assistant'], retired: true },
+  { name: 'Redis', area: 'code', from: 2019, to: 2020, stations: ['assistant'], retired: true },
+  { name: 'Node.js', area: 'code', from: 2019, to: 2020, stations: ['assistant'], retired: true },
+  { name: 'socket.io', area: 'code', from: 2019, to: 2020, stations: ['assistant'], retired: true },
   { name: 'PHP', area: 'code', from: 2018, to: 2019, stations: ['mpunkt'], retired: true },
   { name: 'jQuery', area: 'code', from: 2018, to: 2019, stations: ['mpunkt'], retired: true },
   { name: 'TYPO3', area: 'code', from: 2018, to: 2019, stations: ['mpunkt'], retired: true },
   { name: 'Arduino', area: 'code', from: 2015, to: 2020, stations: ['bsc'], retired: true },
   // ── Design: in use (10) ──
-  { name: 'Figma', area: 'design', from: 2021, to: 'now', stations: ['ororatech', 'msc'] },
+  { name: 'Figma', area: 'design', from: 2019, to: 'now', stations: ['bsc', 'ororatech', 'msc'] },
   { name: 'Design systems', area: 'design', from: 2021, to: 'now', stations: ['ororatech', 'msc'] },
-  { name: 'Accessibility', area: 'design', from: 2021, to: 'now', stations: ['bsc', 'thesis', 'ororatech', 'msc'] },
-  { name: 'UX research', area: 'design', from: 2019, to: 'now', stations: ['bsc', 'thesis', 'ororatech', 'msc'] },
-  { name: 'Heuristics', area: 'design', from: 2019, to: 'now', stations: ['bsc', 'thesis', 'ororatech', 'msc'] },
-  { name: 'Interaction design', area: 'design', from: 2019, to: 'now', stations: ['bsc', 'thesis', 'ororatech', 'msc'] },
-  { name: 'HMI', area: 'design', from: 2015, to: 'now', stations: ['bsc', 'thesis', 'ororatech', 'msc'] },
+  { name: 'Accessibility', area: 'design', from: 2015, to: 'now', stations: ['bsc', 'assistant', 'ororatech', 'msc'] },
+  { name: 'UX research', area: 'design', from: 2019, to: 'now', stations: ['bsc', 'assistant', 'ororatech', 'msc'] },
+  { name: 'Heuristics', area: 'design', from: 2019, to: 'now', stations: ['bsc', 'assistant', 'ororatech', 'msc'] },
+  { name: 'Interaction design', area: 'design', from: 2015, to: 'now', stations: ['bsc', 'mpunkt', 'assistant', 'ororatech', 'msc'] },
+  { name: 'HMI', area: 'design', from: 2015, to: 'now', stations: ['bsc', 'mpunkt', 'assistant', 'ororatech', 'msc'] },
   { name: 'UX strategy', area: 'design', from: 2026, to: 'now', stations: ['msc'] },
-  { name: 'Prototyping', area: 'design', from: 2018, to: 'now', stations: ['mpunkt', 'ororatech', 'msc'] },
+  { name: 'Prototyping', area: 'design', from: 2015, to: 'now', stations: ['bsc', 'mpunkt', 'assistant', 'ororatech', 'msc'] },
   { name: 'Vizcom', area: 'design', from: 2026, to: 'now', stations: ['msc'] },
   // ── Design: retired (6) ──
   { name: 'UX framework', area: 'design', from: 2024, to: 2026, stations: ['ororatech'], retired: true },
@@ -133,15 +135,15 @@ export const skills: Skill[] = [
   { name: 'Cinema4D', area: 'design', from: 2015, to: 2020, stations: ['bsc'], retired: true },
   { name: 'Maya', area: 'design', from: 2015, to: 2020, stations: ['bsc'], retired: true },
   // ── Geo: in use (9) ──
-  { name: 'Cartography', area: 'geo', from: 2011, to: 'now', stations: ['apprenticeship', 'thesis', 'ororatech'] },
-  { name: 'QGIS', area: 'geo', from: 2011, to: 'now', stations: ['apprenticeship', 'thesis'] },
+  { name: 'Cartography', area: 'geo', from: 2011, to: 'now', stations: ['apprenticeship', 'assistant', 'ororatech'] },
+  { name: 'QGIS', area: 'geo', from: 2011, to: 'now', stations: ['apprenticeship', 'assistant', 'msc'] },
   { name: 'OpenLayers', area: 'geo', from: 2021, to: 'now', stations: ['ororatech', 'msc'] },
   { name: 'MapLibre', area: 'geo', from: 2026, to: 'now', stations: ['msc'] },
   { name: 'Mapbox', area: 'geo', from: 2021, to: 'now', stations: ['ororatech'] },
   { name: 'MapTiler', area: 'geo', from: 2021, to: 'now', stations: ['ororatech'] },
   { name: 'COG', area: 'geo', from: 2021, to: 'now', stations: ['ororatech'] },
   { name: 'H3', area: 'geo', from: 2021, to: 'now', stations: ['ororatech'] },
-  { name: 'GeoJSON', area: 'geo', from: 2019, to: 'now', stations: ['apprenticeship', 'thesis', 'ororatech', 'msc'] },
+  { name: 'GeoJSON', area: 'geo', from: 2013, to: 'now', stations: ['apprenticeship', 'assistant', 'ororatech', 'msc'] },
   // ── Geo: retired (3) ──
   { name: 'Data capture', area: 'geo', from: 2011, to: 2015, stations: ['apprenticeship'], retired: true },
   { name: 'ATKIS', area: 'geo', from: 2011, to: 2015, stations: ['apprenticeship'], retired: true },

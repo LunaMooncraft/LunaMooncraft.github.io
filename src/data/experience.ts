@@ -96,9 +96,10 @@ export const stations: Station[] = [
 /** Lane geometry over time. Dates as 'YYYY-MM'. */
 export const lanes = {
   geo: { from: '2011-01' },
-  /** Design branches off the geo lane (dashed) and turns solid with the B.Sc. */
+  /** Design starts on its own lane (dashed) and turns solid with the B.Sc. */
   design: { branch: '2012-09', solidFrom: '2015-09' },
-  code: { from: '2018-09' },
+  /** Code starts on its own lane (dashed, 3rd apprenticeship year) and turns solid at mpunkt */
+  code: { branch: '2013-09', solidFrom: '2018-09' },
   /** All three lanes merge into one bundle here (OroraTech) */
   merge: '2021-02',
 } as const

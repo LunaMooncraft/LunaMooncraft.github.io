@@ -131,9 +131,17 @@ const stationLabels = computed(() => {
     const dot = lanes.value.find((l) => l.id === a)!.dots.find((d) => d.station.id === st)
     if (dot && !out.some((o) => o.id === st)) out.push({ id: st, label: dot.station.label, x: dot.cx })
   }
+  if (hovered.value) add(hovered.value.area, hovered.value.station) // hovered name wins
   if (selected.value) selected.value.stations.forEach((st) => add(selected.value!.area, st))
-  if (hovered.value) add(hovered.value.area, hovered.value.station)
-  return out
+  // Close stations (mpunkt, Student assistant, Thesis) would overlap: names
+  // are never staggered, so a name that collides with one already placed is
+  // left out (zooming in brings it back).
+  const half = (l: string) => (l.length * 6.6) / 2 + 6
+  const kept: typeof out = []
+  for (const o of out) {
+    if (!kept.some((k) => Math.abs(k.x - o.x) < half(k.label) + half(o.label))) kept.push(o)
+  }
+  return kept
 })
 
 // ── Axis ───────────────────────────────────────────────────────────
