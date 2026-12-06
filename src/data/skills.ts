@@ -2,15 +2,15 @@
  * Full skill list for the Tech Stack modal (/stack).
  *
  * Source: Alicia's confirmed table (2026-12-06, skills-confirmed CSV),
- * names match the Tech Stack tile (Figma sections 53–55).
+ * names match the Tech Stack tile (Figma sections 53–58).
  * Many stations are still guesses there, so this is the one file to fix.
  *
- * - `from` / `to`: real years of use ('now' = still in use). The coloured
- *   span in the chart follows these, not the station boundaries.
+ * - `from` / `to`: real years of use ('now' = still in use). They move a
+ *   lane's dot when all its skills at a station started later, and end
+ *   the coloured span of a retired skill.
  * - `stations`: where the skill was used (ids below, same as Experience);
  *   they decide the dots and their size.
  * - `retired`: not used any more (chip goes behind "Show N retired").
- * - `span` / `story`: optional text for the info card when selected.
  */
 export type SkillArea = 'code' | 'design' | 'geo' | 'ai'
 export type StationId = 'apprenticeship' | 'bsc' | 'mpunkt' | 'thesis' | 'ororatech' | 'msc'
@@ -21,45 +21,48 @@ export interface Station {
   label: string
   /** Shown in the popover, e.g. "2021–26" */
   years: string
-  from: number // decimal year
-  to: number // decimal year (the last one runs to "now")
-  /** Where the dot sits on the time axis */
-  at: number
-  /** Station id in the Experience tile, for "Open in Experience →" */
-  experienceId: string
+  /** 'YYYY-MM'; start months match the Experience tile */
+  start: string
+  end: string | 'now'
 }
 
 export const NOW = 2027 // right edge of the axis ("now")
 
+/** 'YYYY-MM' → decimal year (Sep 2011 → 2011.67) */
+export const ym = (d: string) => {
+  const [y, m] = d.split('-').map(Number)
+  return y + (m - 1) / 12
+}
+
 // Chart stations. Geomatics specialist is folded into the apprenticeship,
 // the student assistant job into the thesis, "This site" into the M.Sc.
+// Figma section 57: every dot sits at the START of its station.
 export const stations: Station[] = [
-  { id: 'apprenticeship', label: 'Apprenticeship', years: '2011–15', from: 2011.7, to: 2015.6, at: 2013, experienceId: 'apprenticeship' },
-  { id: 'bsc', label: 'B.Sc.', years: '2015–20', from: 2015.75, to: 2020.5, at: 2017.5, experienceId: 'bsc' },
-  { id: 'mpunkt', label: 'mpunkt', years: '2018–19', from: 2018.2, to: 2019.2, at: 2018.9, experienceId: 'mpunkt' },
-  { id: 'thesis', label: 'Thesis', years: '2019–20', from: 2019.5, to: 2020.6, at: 2020, experienceId: 'thesis' },
-  { id: 'ororatech', label: 'OroraTech', years: '2021–26', from: 2021.1, to: 2026.25, at: 2023.6, experienceId: 'ororatech' },
-  { id: 'msc', label: 'M.Sc.', years: '2026–now', from: 2026.25, to: NOW, at: 2026.5, experienceId: 'msc' },
+  { id: 'apprenticeship', label: 'Apprenticeship', years: '2011–15', start: '2011-09', end: '2015-09' },
+  { id: 'bsc', label: 'B.Sc.', years: '2015–20', start: '2015-09', end: '2020-07' },
+  { id: 'mpunkt', label: 'mpunkt', years: '2018–19', start: '2018-09', end: '2019-02' },
+  { id: 'thesis', label: 'Thesis', years: '2019–20', start: '2019-08', end: '2020-08' },
+  { id: 'ororatech', label: 'OroraTech', years: '2021–26', start: '2021-02', end: '2026-03' },
+  { id: 'msc', label: 'M.Sc.', years: '2026–now', start: '2026-01', end: 'now' },
 ]
 
 export interface Area {
   id: SkillArea
   label: string
   tab: string
-  /** Dashed (side activity) until this year, solid after */
-  dashedUntil?: number
-  /** Move this area's dot of a station, e.g. code at the apprenticeship */
-  at?: Partial<Record<StationId, number>>
+  /** Dashed (side activity) until this station starts, solid after */
+  dashedUntil?: StationId
+  /** Own first dot at a station, e.g. code only from the 3rd apprenticeship year */
+  start?: Partial<Record<StationId, string>>
 }
 
 export const areas: Area[] = [
+  // Geo from day one of the apprenticeship, solid
   { id: 'geo', label: 'Geospatial', tab: 'Geo' },
-  // Media design (Illustrator, InDesign) during the apprenticeship,
-  // design for real from the B.Sc. on
-  { id: 'design', label: 'Design', tab: 'Design', dashedUntil: 2015.75, at: { apprenticeship: 2012.7 } },
-  // First code: a simple HTML page at the end of the apprenticeship,
-  // real coding from 2018 in the B.Sc. (Figma section 54)
-  { id: 'code', label: 'Code', tab: 'Code', dashedUntil: 2018.2, at: { apprenticeship: 2015.2, bsc: 2018.2 } },
+  // Media design in the 2nd apprenticeship year, design for real from the B.Sc.
+  { id: 'design', label: 'Design', tab: 'Design', dashedUntil: 'bsc', start: { apprenticeship: '2012-09' } },
+  // Programming in the 3rd apprenticeship year, real coding from mpunkt on
+  { id: 'code', label: 'Code', tab: 'Code', dashedUntil: 'mpunkt', start: { apprenticeship: '2013-09' } },
   { id: 'ai', label: 'AI', tab: 'AI' },
 ]
 
@@ -72,8 +75,6 @@ export interface Skill {
   to: number | 'now'
   stations: StationId[]
   retired?: boolean
-  span?: string
-  story?: string
 }
 
 export const skills: Skill[] = [
@@ -81,13 +82,13 @@ export const skills: Skill[] = [
   { name: 'Vue 3', area: 'code', from: 2021, to: 'now', stations: ['ororatech', 'msc'] },
   { name: 'TypeScript', area: 'code', from: 2021, to: 'now', stations: ['ororatech', 'msc'] },
   { name: 'JavaScript', area: 'code', from: 2015, to: 'now', stations: ['bsc', 'mpunkt', 'ororatech', 'msc'] },
-  { name: 'HTML/CSS', area: 'code', from: 2011, to: 'now', stations: ['apprenticeship', 'bsc', 'mpunkt', 'ororatech', 'msc'] },
+  { name: 'HTML/CSS', area: 'code', from: 2013, to: 'now', stations: ['apprenticeship', 'bsc', 'mpunkt', 'ororatech', 'msc'] },
   { name: 'Pinia', area: 'code', from: 2025, to: 'now', stations: ['ororatech'] },
   { name: 'PrimeVue', area: 'code', from: 2021, to: 'now', stations: ['ororatech'] },
   { name: 'Tailwind', area: 'code', from: 2021, to: 'now', stations: ['ororatech', 'msc'] },
   { name: 'd3.js', area: 'code', from: 2021, to: 'now', stations: ['ororatech', 'msc'] },
   { name: 'three.js / WebGL', area: 'code', from: 2015, to: 'now', stations: ['bsc', 'msc'] },
-  { name: 'SQL', area: 'code', from: 2011, to: 'now', stations: ['apprenticeship', 'ororatech'] },
+  { name: 'SQL', area: 'code', from: 2013, to: 'now', stations: ['apprenticeship', 'ororatech'] },
   { name: 'Vite', area: 'code', from: 2021, to: 'now', stations: ['ororatech', 'msc'] },
   { name: 'CI/CD', area: 'code', from: 2025, to: 'now', stations: ['ororatech', 'msc'] },
   { name: 'Git', area: 'code', from: 2015, to: 'now', stations: ['bsc', 'mpunkt', 'thesis', 'ororatech', 'msc'] },
@@ -126,24 +127,15 @@ export const skills: Skill[] = [
   { name: 'Vizcom', area: 'design', from: 2026, to: 'now', stations: ['msc'] },
   // ── Design: retired (6) ──
   { name: 'UX framework', area: 'design', from: 2024, to: 2026, stations: ['ororatech'], retired: true },
-  { name: 'Illustrator', area: 'design', from: 2011, to: 2015, stations: ['apprenticeship'], retired: true },
-  { name: 'InDesign', area: 'design', from: 2011, to: 2015, stations: ['apprenticeship'], retired: true },
+  { name: 'Illustrator', area: 'design', from: 2012, to: 2015, stations: ['apprenticeship'], retired: true },
+  { name: 'InDesign', area: 'design', from: 2012, to: 2015, stations: ['apprenticeship'], retired: true },
   { name: 'Adobe CS', area: 'design', from: 2015, to: 2020, stations: ['bsc'], retired: true },
   { name: 'Cinema4D', area: 'design', from: 2015, to: 2020, stations: ['bsc'], retired: true },
   { name: 'Maya', area: 'design', from: 2015, to: 2020, stations: ['bsc'], retired: true },
   // ── Geo: in use (9) ──
   { name: 'Cartography', area: 'geo', from: 2011, to: 'now', stations: ['apprenticeship', 'thesis', 'ororatech'] },
   { name: 'QGIS', area: 'geo', from: 2011, to: 'now', stations: ['apprenticeship', 'thesis'] },
-  {
-    name: 'OpenLayers',
-    area: 'geo',
-    from: 2021,
-    to: 'now',
-    stations: ['ororatech', 'msc'],
-    span: '2021 to now: OroraTech, then the M.Sc. WebGIS lab.',
-    story:
-      'At OroraTech I built the wildfire map in OpenLayers: thousands of satellite hotspots, rendered so people could still read them under stress.',
-  },
+  { name: 'OpenLayers', area: 'geo', from: 2021, to: 'now', stations: ['ororatech', 'msc'] },
   { name: 'MapLibre', area: 'geo', from: 2026, to: 'now', stations: ['msc'] },
   { name: 'Mapbox', area: 'geo', from: 2021, to: 'now', stations: ['ororatech'] },
   { name: 'MapTiler', area: 'geo', from: 2021, to: 'now', stations: ['ororatech'] },
@@ -164,16 +156,28 @@ export const skills: Skill[] = [
 // ── Helpers ─────────────────────────────────────────────────────────
 export const stationById = Object.fromEntries(stations.map((s) => [s.id, s])) as Record<StationId, Station>
 
-/** Time span of a skill on the axis: start of `from` → end of `to` (or now). */
-export function skillSpan(skill: Skill): [number, number] {
-  const to = skill.to === 'now' ? NOW : Math.min(skill.to + 1, NOW)
-  return [skill.from, to]
+const areaById = Object.fromEntries(areas.map((a) => [a.id, a])) as Record<SkillArea, Area>
+
+/**
+ * Where a lane's dot for a station sits (decimal year):
+ *  – the station start, or the lane's own start there (apprenticeship),
+ *  – but never before the earliest skill of that lane at that station
+ *    (AI at OroraTech sits at 2022 = ChatGPT, not Feb 2021).
+ */
+export function dotAt(area: SkillArea, st: StationId): number {
+  const own = areaById[area].start?.[st]
+  const base = ym(own ?? stationById[st].start)
+  const firstSkill = Math.min(...skills.filter((s) => s.area === area && s.stations.includes(st)).map((s) => s.from))
+  return Math.max(base, firstSkill)
 }
 
-/** Fallback text for the info card, e.g. "2021 to now: OroraTech, M.Sc." */
-export function spanText(skill: Skill): string {
-  if (skill.span) return skill.span
-  const names = skill.stations.map((id) => stationById[id].label).join(', ')
-  const years = skill.from === skill.to ? String(skill.from) : `${skill.from} to ${skill.to}`
-  return `${years}: ${names}.`
+/**
+ * Coloured span of a selected skill: from the dot of its first station
+ * to now, or for retired skills to max(end of its last year, last dot).
+ */
+export function skillSpan(skill: Skill): [number, number] {
+  const dots = skill.stations.map((st) => dotAt(skill.area, st))
+  const from = Math.min(...dots)
+  const to = skill.to === 'now' ? NOW : Math.min(Math.max(skill.to + 1, Math.max(...dots)), NOW)
+  return [from, to]
 }
