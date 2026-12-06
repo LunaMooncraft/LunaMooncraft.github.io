@@ -9,6 +9,17 @@ import HeroTile from './tiles/Hero.vue'
 import StackTile from './tiles/Stack.vue'
 import SettingsTile from './tiles/Settings.vue'
 import ExperienceTile from './tiles/Experience.vue'
+import StackModal from './components/StackModal.vue'
+import { useRoute } from './composables/useRoute'
+
+// Tiny hash router: #/stack opens the Tech Stack modal over the bento
+const { route, go } = useRoute()
+
+function closeStack() {
+  go('#/')
+  // give focus back to the link that opened the modal
+  document.querySelector<HTMLElement>('a[href="#/stack"]')?.focus()
+}
 </script>
 
 <template>
@@ -32,6 +43,8 @@ import ExperienceTile from './tiles/Experience.vue'
       <a href="#/privacy" class="mono">Privacy</a>
       <a href="#/imprint" class="mono">Imprint</a>
     </footer>
+
+    <StackModal v-if="route === '#/stack'" @close="closeStack" />
   </div>
 </template>
 

@@ -58,12 +58,11 @@ watch(() => settings.contrast, measure)
     <a href="#" class="link" @click.prevent>Link</a>
   </div>
 
-  <p class="note">AAA: 7:1 contrast, larger body text, underlined links, bigger focus rings.</p>
 </template>
 
 <style scoped>
 .caption {
-  margin: 12px 0 6px;
+  margin: 18px 0 6px; /* control at y 86 (Handoff v3.2) */
   font-size: 11px;
   color: var(--color-text-muted);
 }
@@ -96,7 +95,7 @@ watch(() => settings.contrast, measure)
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-top: 10px;
+  margin-top: 14px; /* preview at y 132 */
   padding: 10px 12px;
   border: 1px solid var(--color-border);
   border-radius: 8px;
@@ -119,11 +118,5 @@ watch(() => settings.contrast, measure)
   font-size: 12px;
   color: var(--color-accent);
   text-decoration: underline;
-}
-.note {
-  margin: 10px 0 0;
-  font-size: 11px;
-  line-height: 15px;
-  color: var(--color-text-muted);
 }
 </style>

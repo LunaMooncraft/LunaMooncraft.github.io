@@ -21,7 +21,6 @@ const { settings } = useSettings()
     I moved the layer list behind a question, because people under stress ask, they don't browse.
   </div>
 
-  <p class="note">Little notes inside projects on why I decided what.</p>
 </template>
 
 <style scoped>
@@ -31,11 +30,13 @@ const { settings } = useSettings()
   align-items: center;
   width: 100%;
   min-height: 40px;
-  margin-top: 12px;
-  padding: 0 12px;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--color-bg) 60%, var(--color-surface));
+  /* No box (Handoff v3.2): label on the panel, switch right-aligned,
+     switch centred at y 102 like the AA|AAA control */
+  margin-top: 34px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: none;
   font-size: 12px;
   cursor: pointer;
 }
@@ -64,7 +65,7 @@ const { settings } = useSettings()
   transform: translateX(14px);
 }
 .note-preview {
-  margin-top: 12px;
+  margin-top: 9px; /* preview at y 131 */
   padding: 8px 12px;
   border: 1px solid var(--color-border);
   border-radius: 8px;
@@ -83,11 +84,5 @@ const { settings } = useSettings()
   font-size: 9px;
   text-transform: uppercase;
   color: var(--color-accent);
-}
-.note {
-  margin: 10px 0 0;
-  font-size: 11px;
-  line-height: 15px;
-  color: var(--color-text-muted);
 }
 </style>
