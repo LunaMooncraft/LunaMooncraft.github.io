@@ -26,6 +26,18 @@
   --zinc-900: #18181b;
   --zinc-950: #09090b;
 
+  --slate-50: #f8fafc;
+  --slate-100: #f1f5f9;
+  --slate-200: #e2e8f0;
+  --slate-300: #cad5e2;
+  --slate-400: #90a1b9;
+  --slate-500: #62748e;
+  --slate-600: #45556c;
+  --slate-700: #314158;
+  --slate-800: #1d293d;
+  --slate-900: #0f172b;
+  --slate-950: #020618;
+
   --indigo-300: #a3b3ff;
   --indigo-400: #7c86ff;
   --indigo-500: #615fff;
@@ -60,6 +72,7 @@
 /* ── 2. Semantic tokens ────────────────────────────────────────────
  * The site is dark only. One switch on <html> (set by useSettings):
  *   data-contrast = aa | aaa
+ * Neutrals are Tailwind slate (zinc primitives kept for reference).
  * Same layout, only these tokens change (Figma: Handoff v2.2,
  * section "Themes · Light + AAA · contrast check", dark parts).
  *
@@ -70,14 +83,14 @@
 
 /* Dark · AA (default) */
 :root {
-  --color-bg: var(--zinc-950);
-  --color-surface: var(--zinc-900);
-  --color-border: var(--zinc-800);
-  --color-border-control: var(--zinc-700);
-  --color-text: var(--zinc-100);
-  --color-text-muted: var(--zinc-400); /* min. 4.5:1 on surface */
-  --color-decor: var(--zinc-600); /* decorative only: map points, tree lines */
-  --color-dot-inactive: var(--zinc-500); /* 3:1 for UI parts */
+  --color-bg: var(--slate-950);
+  --color-surface: var(--slate-900);
+  --color-border: var(--slate-800);
+  --color-border-control: var(--slate-700);
+  --color-text: var(--slate-100);
+  --color-text-muted: var(--slate-400); /* min. 4.5:1 on surface */
+  --color-decor: var(--slate-600); /* decorative only: map points, tree lines */
+  --color-dot-inactive: var(--slate-500); /* 3:1 for UI parts */
 
   --color-accent: var(--indigo-400); /* links, UI */
   --color-accent-strong: var(--indigo-500);
@@ -91,9 +104,9 @@
   --color-design-text: var(--indigo-400);
   --color-code-text: var(--purple-400);
 
-  --color-control-active-bg: var(--zinc-700);
-  --color-control-active-text: var(--zinc-50);
-  --color-switch-off: var(--zinc-700);
+  --color-control-active-bg: var(--slate-700);
+  --color-control-active-text: var(--slate-50);
+  --color-switch-off: var(--slate-700);
 
   color-scheme: dark;
 }
@@ -108,8 +121,8 @@
 
 /* Dark · AAA (lowest 8.9:1) */
 [data-contrast='aaa'] {
-  --color-text-muted: var(--zinc-300);
-  --color-border: var(--zinc-700);
+  --color-text-muted: var(--slate-300);
+  --color-border: var(--slate-700);
   --color-accent: var(--indigo-300);
   --color-focus: var(--indigo-300);
   --color-design-text: var(--indigo-300);
