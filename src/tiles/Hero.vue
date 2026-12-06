@@ -7,11 +7,14 @@
  *  – A looping carousel needs a visible pause control (WCAG 2.2.2
  *    Pause/Stop/Hide), so there is a small ❚❚/▶ button next to the dots.
  *  – Hover or keyboard focus inside the tile pauses the autoplay.
+ *  – While a modal/subpage (e.g. #/stack) covers the page it pauses too,
+ *    and goes on when it closes.
  *  – Clicking a dot jumps there and stops the autoplay (▶ starts it again).
  *  – Reduced motion (system setting prefers-reduced-motion):
  *    no autoplay, show "Create" straight away.
  */
-import { computed, onBeforeUnmount, onMounted, ref, type Component } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue'
+import { useRoute } from '../composables/useRoute'
 import BaseTile from '../components/BaseTile.vue'
 import { useSettings } from '../composables/useSettings'
 import TileCta from '../components/TileCta.vue'
@@ -49,9 +52,14 @@ let timer: number | undefined
 const stopped = ref(false) // true after a dot click or the pause button
 const paused = ref(false) // true while hovered / focused
 
+// A modal/subpage is open (any route other than the bento)
+const { route } = useRoute()
+const covered = computed(() => route.value !== '#/')
+watch(covered, (c) => (c ? window.clearTimeout(timer) : schedule()))
+
 function schedule() {
   window.clearTimeout(timer)
-  if (stopped.value || paused.value) return
+  if (stopped.value || paused.value || covered.value) return
   timer = window.setTimeout(() => {
     index.value = (index.value + 1) % states.length
     schedule()

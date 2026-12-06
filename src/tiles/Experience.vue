@@ -15,8 +15,7 @@
  * The legend buttons filter by lane: other lanes dim to 15 % and the
  * arrow keys skip stations that are filtered out.
  */
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { experienceFocus } from '../composables/useExperienceFocus'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import { line, curveBumpX } from 'd3-shape'
 import BaseTile from '../components/BaseTile.vue'
 import { stations, lanes, type Lane } from '../data/experience'
@@ -28,17 +27,6 @@ const filter = ref<Lane | null>(null)
 const playing = ref(false)
 
 const active = computed(() => stations[activeIndex.value])
-
-// Another part of the page (Tech Stack modal) can ask for a station
-watch(experienceFocus, (id) => {
-  if (!id) return
-  const i = stations.findIndex((s) => s.id === id)
-  if (i >= 0) {
-    filter.value = null
-    activeIndex.value = i
-  }
-  experienceFocus.value = null
-})
 
 // ── Lane paths (d3-shape) ────────────────────────────────────────────
 // curveBumpX draws smooth S-bends with horizontal tangents, which is

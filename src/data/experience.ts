@@ -57,7 +57,7 @@ export const stations: Station[] = [
   },
   {
     id: 'student-assistant',
-    start: '2019-02',
+    start: '2019-08',
     period: '2019 – 2020',
     role: 'Student Assistant',
     place: 'University of Applied Sciences, Augsburg',

@@ -8,7 +8,6 @@
  *  ├──────────────────────────────────────────────────────────┤
  *  │ Tabs: All · Code · Design · Geo · AI                     │
  *  │ Chips (in use) + "Show N retired" (dashed chips)          │
- *  │ Info card for the selected skill                         │
  *  └──────────────────────────────────────────────────────────┘
  *
  * Interaction:
@@ -18,7 +17,7 @@
  *    shows only that station's skills (the popover stays while the
  *    pointer moves into it).
  *  – Chip: everything goes grey, only the skill's usage span stays in
- *    colour, with rings + names on its stations. Info card below.
+ *    colour, with rings + names on its stations.
  *  – Timeline zoom: wheel / pinch, drag to pan, double-click resets.
  *    Keyboard (focus on the chart): + / − zoom, ← / → pan, 0 resets.
  *
@@ -33,9 +32,9 @@ import 'd3-transition'
 import {
   NOW,
   areas,
+  dotAt,
   skills,
   skillSpan,
-  spanText,
   stationById,
   stations,
   type Skill,
@@ -43,7 +42,6 @@ import {
   type StationId,
 } from '../data/skills'
 import { useSettings } from '../composables/useSettings'
-import { experienceFocus } from '../composables/useExperienceFocus'
 
 const emit = defineEmits<{ close: [] }>()
 const { reducedMotion } = useSettings()
@@ -63,7 +61,7 @@ const x = computed(() => transform.value.rescaleX(baseX))
 
 // ── State ──────────────────────────────────────────────────────────
 type Tab = 'all' | SkillArea
-const tab = ref<Tab>('code')
+const tab = ref<Tab>('all')
 const selected = ref<Skill | null>(null)
 const stationFilter = ref<StationId | null>(null)
 const showRetired = ref(false)
@@ -83,11 +81,14 @@ const r = scaleSqrt().domain([1, maxCount]).range([4.5, 11])
 const lanes = computed(() =>
   areas.map((a) => {
     const dots = stations
-      .map((s) => ({ station: s, count: dotCount(a.id, s.id), at: a.at?.[s.id] ?? s.at }))
+      .map((s) => ({ station: s, count: dotCount(a.id, s.id) }))
       .filter((d) => d.count > 0)
+      .map((d) => ({ ...d, at: dotAt(a.id, d.station.id) }))
       .map((d) => ({ ...d, cx: x.value(d.at), r: r(d.count) }))
+    // the line starts at the lane's first dot; dashed until the station
+    // where it got real (its dot), solid after that
     const start = Math.min(...dots.map((d) => d.at))
-    const dashEnd = a.dashedUntil && a.dashedUntil > start ? a.dashedUntil : start
+    const dashEnd = a.dashedUntil ? dotAt(a.id, a.dashedUntil) : start
     return {
       ...a,
       y: LANE_Y[a.id],
@@ -105,10 +106,7 @@ const laneActive = (a: SkillArea) => !selected.value && (tab.value === 'all' || 
 const selectedSpan = computed(() => {
   if (!selected.value) return null
   const [from, to] = skillSpan(selected.value)
-  // the lane itself starts at its first dot, the span never sticks out left of it
-  const lane = lanes.value.find((l) => l.id === selected.value!.area)!
-  const laneStart = Math.min(...lane.dots.map((d) => d.at))
-  return { area: selected.value.area, x1: x.value(Math.max(from, laneStart)), x2: x.value(to) }
+  return { area: selected.value.area, x1: x.value(from), x2: x.value(to) }
 })
 const isRinged = (a: SkillArea, st: StationId) =>
   (selected.value?.area === a && selected.value.stations.includes(st)) ||
@@ -241,13 +239,6 @@ function onTabKey(e: KeyboardEvent, i: number) {
 
 function toggleSkill(s: Skill) {
   selected.value = selected.value?.name === s.name ? null : s
-}
-
-function openInExperience() {
-  if (!selected.value) return
-  const last = selected.value.stations.at(-1)!
-  experienceFocus.value = stationById[last].experienceId
-  close()
 }
 
 // ── Zoom / pan (d3-zoom, x only) ───────────────────────────────────
@@ -527,15 +518,6 @@ watch(tab, () => (hovered.value = null))
         </template>
       </div>
 
-      <!-- ── Info card ── -->
-      <section v-if="selected" class="info" aria-live="polite">
-        <p class="info-head">
-          <span class="info-name">{{ selected.name }}</span>
-          <span class="info-span">{{ spanText(selected) }}</span>
-        </p>
-        <p v-if="selected.story" class="info-story">{{ selected.story }}</p>
-        <button type="button" class="link info-cta" @click="openInExperience">Open in Experience →</button>
-      </section>
     </div>
   </dialog>
 </template>
@@ -819,36 +801,4 @@ watch(tab, () => (hovered.value = null))
   margin-top: 10px;
 }
 
-/* ── Info card ── */
-.info {
-  margin-top: 14px;
-  padding: 18px 20px;
-  border-radius: 12px;
-  background: var(--color-bg);
-}
-.info p {
-  margin: 0;
-}
-.info-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 10px;
-}
-.info-name {
-  font-size: 13px;
-  font-weight: 500;
-}
-.info-span {
-  font-size: 12px;
-  color: var(--color-text-muted);
-}
-.info-story {
-  margin-top: 10px !important;
-  font-size: 13px;
-  line-height: 20px;
-}
-.info-cta {
-  margin-top: 8px;
-}
 </style>
