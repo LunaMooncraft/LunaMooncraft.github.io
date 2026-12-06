@@ -154,6 +154,7 @@ function onAfterEnter() {
   border: 1px solid var(--color-border);
   border-radius: 12px;
   background: color-mix(in srgb, var(--color-bg) 60%, var(--color-surface));
+  color: var(--color-text-muted); /* icon + label; the value keeps its own colour */
   text-align: left;
   cursor: pointer;
   transition: transform 150ms ease, background 150ms ease, border-color 150ms ease;
@@ -176,6 +177,7 @@ function onAfterEnter() {
 }
 /* Indigo only when the value differs from the default */
 .sub--changed {
+  color: var(--slate-50);
   border-color: var(--color-accent);
   background: color-mix(in srgb, var(--color-design) 18%, var(--color-surface));
 }

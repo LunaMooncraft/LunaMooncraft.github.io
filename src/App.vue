@@ -10,10 +10,28 @@ import StackTile from './tiles/Stack.vue'
 import SettingsTile from './tiles/Settings.vue'
 import ExperienceTile from './tiles/Experience.vue'
 import StackModal from './components/StackModal.vue'
+import ConsentCard from './components/ConsentCard.vue'
+import LegalPage from './pages/LegalPage.vue'
+import { watch } from 'vue'
 import { useRoute } from './composables/useRoute'
 
 // Tiny hash router: #/stack opens the Tech Stack modal over the bento
 const { route, go } = useRoute()
+
+// Old links /privacy and /imprint now live together on /legal
+const legacy = ['#/privacy', '#/imprint']
+watch(
+  route,
+  (r) => {
+    if (legacy.includes(r)) {
+      history.replaceState(null, '', '#/legal')
+      route.value = '#/legal'
+    }
+    // Sub pages always open at the top (no jump to an anchor)
+    if (r === '#/legal' || legacy.includes(r)) window.scrollTo(0, 0)
+  },
+  { immediate: true },
+)
 
 function closeStack() {
   go('#/')
@@ -28,7 +46,8 @@ function closeStack() {
       <a href="./" class="home mono">~/alicia</a>
     </nav>
 
-    <main class="bento">
+    <main v-if="route === '#/legal'" class="subpage"><LegalPage /></main>
+    <main v-else class="bento">
       <HeroTile />
       <PlaceholderTile area="webgis" title="WebGIS Lab" />
       <PlaceholderTile area="sync" title="Design System Sync" />
@@ -40,11 +59,11 @@ function closeStack() {
 
     <footer class="footer">
       <a href="https://www.linkedin.com/in/alicia-schramek-842ab41b0/" class="mono" target="_blank" rel="noopener">LinkedIn ↗</a>
-      <a href="#/privacy" class="mono">Privacy</a>
-      <a href="#/imprint" class="mono">Imprint</a>
+      <a href="#/legal" class="mono">Imprint &amp; Privacy</a>
     </footer>
 
     <StackModal v-if="route === '#/stack'" @close="closeStack" />
+    <ConsentCard />
   </div>
 </template>
 
@@ -94,7 +113,15 @@ function closeStack() {
   display: inline-flex;
   align-items: center;
   min-height: 24px; /* WCAG 2.5.8 target size */
-  font-size: 13px;
+  font-size: 11px; /* project minimum for real text */
+}
+.footer a:hover {
+  color: var(--slate-50);
+}
+
+/* Sub pages (/legal): same height as the bento, so the footer stays put */
+.subpage {
+  height: calc(246px * 3 + var(--grid-gap) * 2);
 }
 
 /* Empty slot (Handoff v3): only a small mono label */
